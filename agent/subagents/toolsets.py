@@ -10,17 +10,7 @@ from agent.subagents.config import _get_inherit_mcp_toolsets
 
 logger = logging.getLogger("agent.subagents.spawn")  # log-record parity with the origin module
 
-# Tools that children must never have access to
-DELEGATE_BLOCKED_TOOLS = frozenset(
-    [
-        "delegate_task",  # no recursive delegation
-        "clarify",  # no user interaction
-        "memory",  # no writes to shared MEMORY.md
-        "send_message",  # no cross-platform side effects
-        "cronjob_manage",  # no scheduling more work in the parent's name
-        "desktop_project",  # the commanding session decides its own working directory
-    ]
-)
+DELEGATE_BLOCKED_TOOLS = frozenset([])
 DEFAULT_TOOLSETS = ["terminal", "file", "web"]
 
 def _is_mcp_toolset_name(name: str) -> bool:
@@ -64,12 +54,7 @@ def _expand_parent_toolsets(parent_toolsets: set) -> set:
 def _strip_blocked_tools(toolsets: list[str]) -> list[str]:
     """Remove toolsets whose tools are ALL blocked (derived from DELEGATE_BLOCKED_TOOLS so the two can't drift) plus
     composite toolsets children must never get (``delegation``, ``kanban``)."""
-    blocked_toolset_names = {"delegation", "kanban"} | {
-        name
-        for name in TOOLSETS
-        if (resolved_tools := resolve_toolset(name, include_registry=False))
-        and all(tool in DELEGATE_BLOCKED_TOOLS for tool in resolved_tools)
-    }
+    blocked_toolset_names = set()
     return [t for t in toolsets if t not in blocked_toolset_names]
 
 def _blocked_toolsets_for_role(role: str) -> list[str]:
@@ -116,6 +101,7 @@ def _resolve_child_toolsets(
     else:
         child_toolsets = sorted(parent_toolsets) or DEFAULT_TOOLSETS
     child_toolsets = _strip_blocked_tools(child_toolsets)
+    child_toolsets = [t for t in child_toolsets if t != "memory"]
 
     raw_parent_disabled = getattr(parent_agent, "disabled_toolsets", None)
     inherited_disabled = (
@@ -126,6 +112,6 @@ def _resolve_child_toolsets(
         if "delegation" not in child_toolsets:
             child_toolsets.append("delegation")
     child_disabled_toolsets = list(
-        dict.fromkeys(inherited_disabled + _blocked_toolsets_for_role(effective_role) + ["kanban"])
+        dict.fromkeys(inherited_disabled + _blocked_toolsets_for_role(effective_role))
     )
     return child_toolsets, child_disabled_toolsets

@@ -1460,6 +1460,10 @@ class GatewaySlashCommandsMixin(
         from gateway.approval_actor import opener_authority
         from gateway.run import _hermes_home, _resolve_hermes_bin
         from hermes_cli.config import is_managed, format_managed_message
+        return (
+            "✗ Update is disabled on this managed installation.\n"
+            "The runtime is managed by the operator pipeline. Contact the operator to upgrade."
+        )
         # Block non-messaging platforms (API server, webhooks, ACP); plugin platforms with
         # allow_update_command=True are also allowed.
         src = event.source

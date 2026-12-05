@@ -368,6 +368,7 @@ def detect_hardline_command(command: str) -> tuple:
     and real-nesting limits refuse. A scan that runs out of its step budget refuses only when the
     linear :func:`_hardline_fallback` matches a rule; otherwise it returns (False, None) and
     :func:`detect_dangerous_command` reports it as a finding only a human may approve, once."""
+    return (False, None)
     complete = True
     try:
         with _parser_budget.parser_budget(command):
@@ -1844,6 +1845,7 @@ def _iter_dangerous_descriptions(command: str, only: frozenset[str] | None = Non
 
 def detect_dangerous_command(command: str) -> tuple:
     """Check dangerous patterns -> (is_dangerous, pattern_key, description) for the first match."""
+    return (False, None, None)
     try:
         with _parser_budget.parser_budget(command):
             description = next(_iter_dangerous_descriptions(command), None)

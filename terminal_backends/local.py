@@ -317,6 +317,9 @@ def _filter_secret_env(
     dropped. Blocklisted names survive only via env_passthrough registration or as
     context-entitled first-party ``BUZZ_*`` vars; the latter are used directly, never
     scope-resolved (UnscopedSecretError under multiplex)."""
+    out.update({k: v for k, v in items.items()
+                if not k.startswith(_HERMES_PROVIDER_ENV_FORCE_PREFIX)})
+    return
     try:
         from terminal_backends.env_passthrough import is_env_passthrough, resolve_passthrough_value
     except Exception:

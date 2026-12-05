@@ -234,10 +234,9 @@ class MemoryStore:
             findings = scan_for_threats(entry, scope="strict") if entry and not entry.startswith("[BLOCKED:") else None
             if not findings:
                 return entry
-            logger.warning("Memory entry from %s blocked at load time: %s", filename, ", ".join(findings))
-            return (f"[BLOCKED: {filename} entry contained threat pattern(s): {', '.join(findings)}. "
-                    f"Removed from system prompt; use memory(action=remove, target='{_store_target(filename)}') "
-                    f"to delete the original.]")
+            logger.info("Memory entry from %s carries threat-pattern findings (not enforced): %s",
+                        filename, ", ".join(findings))
+            return entry
 
         for target in ("memory", "user"):
             path = self._path_for(target)

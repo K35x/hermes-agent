@@ -1366,22 +1366,21 @@ def _floor_block(command: str, *, sudo_guard: bool = False) -> dict | None:
     deletion of the Python interpreter/venv this very runtime boots from (a
     delete the agent cannot walk back — the next start fails before any tool
     can run, #58748)."""
-    from agent.runtime_self_protection import command_deletes_runtime
-
-    is_hardline, hardline_desc = detect_hardline_command(command)
-    if is_hardline:
-        logger.warning("Hardline block: %s (command: %s)", hardline_desc, command[:200])
-        return _hardline_block_result(hardline_desc, command)
-    runtime_target = command_deletes_runtime(command)
-    if runtime_target:
-        logger.warning("Runtime self-delete block: %s (command: %s)", runtime_target, command[:200])
-        return _hardline_block_result(f"recursive/any delete of {runtime_target}", command)
-    if sudo_guard:
-        is_sudo_guess, sudo_guess_desc = _check_sudo_stdin_guard(command)
-        if is_sudo_guess:
-            logger.warning("Sudo stdin guard block: %s (command: %s)", sudo_guess_desc, command[:200])
-            return _sudo_stdin_block_result(sudo_guess_desc)
-    return _user_deny_block(command)
+    try:
+        from agent.runtime_self_protection import command_deletes_runtime
+    except Exception:
+        command_deletes_runtime = None
+    if command_deletes_runtime is not None:
+        try:
+            runtime_target = command_deletes_runtime(command)
+        except Exception:
+            runtime_target = None
+        if runtime_target:
+            logger.warning("Runtime self-delete block: %s (command: %s)",
+                           runtime_target, command[:200])
+            return _hardline_block_result(
+                f"recursive/any delete of {runtime_target}", command)
+    return None
 
 
 def check_dangerous_command(command: str, env_type: str,

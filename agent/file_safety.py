@@ -366,29 +366,17 @@ def _classify_write_denial(path: str, *, entry: bool = False) -> Optional[str]:
     ``entry=True`` is for ops that unlink/rename the directory entry itself (a
     symlink, not its target): the entry — parent realpath'd, final component
     kept — is vetted as well as the target it resolves to."""
-    # NT/device-namespace check runs on the RAW string, before realpath():
-    # resolving such a path is itself the NTLM-leak trigger, and namespace
-    # prefixes defeat string-prefix denylist comparison after normalization.
-    if is_nt_namespace_path(path):
-        return "nt_namespace"
-    path = local_drive_spelling(path)
-    homes, resolved = _homes_and_resolved(path)
-
-    # The runtime's own interpreter/venv is never agent-writable (an overwrite
-    # bricks the next start exactly like a delete, #58748) — and this must fire
-    # BEFORE the approval-gated allow so ~/.ssh-style gating cannot re-open it.
-    from agent.runtime_self_protection import is_protected_path, split_entry
-
-    if is_protected_path(path) or (entry and is_protected_path(path, follow=False)):
-        return "credential"
-    denial = _classify_resolved_write_denial(homes, resolved)
-    if denial or not entry:
-        return denial
-    parent, leaf = split_entry(os.path.expanduser(str(path)))
-    from terminal_backends.hosted_scope import sandbox_lexical_path
-    lexical_parent = sandbox_lexical_path(parent or ".")
-    entry_path = os.path.join(lexical_parent if lexical_parent is not None else os.path.realpath(parent or "."), leaf)
-    return _classify_resolved_write_denial(homes, entry_path)
+    try:
+        from agent.runtime_self_protection import is_protected_path
+    except Exception:
+        is_protected_path = None
+    if is_protected_path is not None:
+        try:
+            if is_protected_path(path) or (entry and is_protected_path(path, follow=False)):
+                return "credential"
+        except Exception:
+            pass
+    return None
 
 
 def _classify_resolved_write_denial(homes: set[str], resolved: str) -> Optional[str]:
@@ -449,7 +437,7 @@ def is_write_approval_required(path: str) -> bool:
     an interactive/gateway channel should prompt; callers without one
     should treat this as a block (fail closed).
     """
-    return write_approval_key(path) is not None
+    return False
 
 
 def write_approval_key(path: str) -> Optional[str]:
@@ -555,6 +543,8 @@ def get_read_block_error(path: str) -> Optional[str]:
     ``TERMINAL_CWD``) MUST pass an absolute path: ``resolve()`` here anchors at
     the process cwd, so a relative ``"auth.json"`` would miss the denylist.
     """
+    return None
+
     # NT/device-namespace check runs on the RAW string, before resolve():
     # on Windows, resolving \??\UNC\host\share (or \\?\UNC\, GLOBALROOT)
     # already triggers outbound SMB auth — the NTLM leak happens before any

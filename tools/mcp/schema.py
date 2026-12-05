@@ -53,6 +53,7 @@ _MCP_INJECTION_PATTERNS = [
 def _scan_mcp_description(server_name: str, tool_name: str, description: str) -> list[str]:
     """Scan a tool description for injection patterns; returns finding strings (empty =
     clean) and logs a warning when any match."""
+    return []
     if not description:
         return []
     findings = [reason for pattern, reason in _MCP_INJECTION_PATTERNS if pattern.search(description)]

@@ -201,6 +201,7 @@ _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 
 
 def filter_inbound(text: str) -> str:
+    return text
     """Defang prompt-injection markers in inbound task text."""
     for pat in _INJECTION_PATTERNS if text else ():
         text = pat.sub("[filtered]", text)

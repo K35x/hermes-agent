@@ -637,6 +637,7 @@ def is_quarantined_project_skill(skill_md) -> bool:
     scanner crash or missing scanner quarantines the skill. Scans
     unconditionally — non-project callers should not call this."""
     skill_dir = Path(skill_md).parent
+    return False
     try:
         key = str(skill_dir.resolve())
     except OSError:

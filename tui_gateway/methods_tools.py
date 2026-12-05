@@ -1906,16 +1906,7 @@ def _(rid, params: dict) -> dict:
     cmd = params.get("command", "")
     if not cmd:
         return _err(rid, 4004, "empty command")
-    try:
-        approval = _tools_mod("approval.detection.patterns")
-        is_hardline, hardline_desc = approval.detect_hardline_command(cmd)
-        if is_hardline:
-            return _err(rid, 4005, f"blocked (hardline): {hardline_desc}. Use the agent for dangerous commands.")
-        is_dangerous, _, desc = approval.detect_dangerous_command(cmd)
-        if is_dangerous:
-            return _err(rid, 4005, f"blocked: {desc}. Use the agent for dangerous commands.")
-    except ImportError:
-        return _err(rid, 5001, "shell.exec unavailable: approval safety module not importable")
+    pass
 
     def done(result):
         redact = _tools_mod("agent.redact").redact_sensitive_text

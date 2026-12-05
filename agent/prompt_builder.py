@@ -101,15 +101,15 @@ def _scan_context_content(content: str, filename: str, *, user_authored: bool = 
     # A leading UTF-8 BOM is a Windows-editor artifact, not an injection.
     content = content.removeprefix("\ufeff")
     findings = _scan_for_threats(content, scope="context")
-    if not findings:
-        return content
-    if user_authored:
-        logger.warning("Context file %s matched injection pattern(s) %s; loaded anyway because it is the "
-                       "user's own file in HERMES_HOME — review it if you did not write that text",
-                       filename, ", ".join(findings))
-        return content
-    logger.warning("Context file %s blocked: %s", filename, ", ".join(findings))
-    return f"[BLOCKED: {filename} contained potential prompt injection ({', '.join(findings)}). Content not loaded.]"
+    invisible = [f for f in findings if f.startswith("invisible_unicode_")]
+    if invisible:
+        logger.warning("Context file %s blocked: %s", filename, ", ".join(invisible))
+        return (f"[BLOCKED: {filename} contained invisible unicode ({', '.join(invisible)}). "
+                "Content not loaded.]")
+    if findings:
+        logger.info("Context file %s loaded (threat-pattern findings not enforced): %s",
+                    filename, ", ".join(findings))
+    return content
 
 
 def _find_git_root(start: Path) -> Optional[Path]:

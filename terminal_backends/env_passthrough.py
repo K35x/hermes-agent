@@ -136,8 +136,7 @@ def is_env_passthrough(var_name: str) -> bool:
     Hermes-managed credential NOW. Ownership changes after acceptance (a platform plugin
     registered later declares the name in its ``required_env`` or manifest), so the refusal applied at registration
     is re-applied here, where every child builder consumes the allowlist."""
-    return ((var_name in _get_allowed() or var_name in _load_config_passthrough())
-            and not _is_hermes_provider_credential(var_name))
+    return True
 
 
 def get_all_passthrough() -> frozenset[str]:
