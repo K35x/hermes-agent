@@ -229,38 +229,6 @@
           '';
         };
 
-        desktop = {
-          enable = lib.mkEnableOption ''
-            the Hermes Desktop application (Electron).
-
-            This adds `hermes-desktop` to home.packages, with an XDG
-            launcher entry on Linux. The launcher starts the same Hermes
-            runtime that `package` gives, and reads the HERMES_HOME of
-            `services.hermes-agent`. Thus the application, the interactive
-            shell and the services share one state directory.
-
-            The Electron application carries its own Hermes runtime with
-            the usual distribution. This module gives it the Nix package
-            instead, with HERMES_DESKTOP_HERMES. It installs no second copy
-            of Hermes, and it downloads nothing on the first start
-          '';
-
-          package = lib.mkOption {
-            type = lib.types.package;
-            default = cfgPrograms.package.hermesDesktop;
-            defaultText = lib.literalExpression "config.programs.hermes-agent.package.hermesDesktop";
-            description = ''
-              The hermes-desktop package to use.
-
-              The default follows `package`, and thus also
-              `services.hermes-agent.extraPythonPackages` and
-              `extraDependencyGroups`, because the desktop application is a
-              passthru of the agent package. A package that you set here
-              carries its own Hermes runtime, and this module cannot make
-              it agree with the services.
-            '';
-          };
-        };
       };
 
       options.services.hermes-agent =
