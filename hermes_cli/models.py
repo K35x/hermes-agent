@@ -1357,7 +1357,7 @@ def _nous_catalog(normalized: str, force_refresh: bool) -> Optional[list[str]]:
     try:
         from hermes_cli.anon_challenge import background_caller
         from hermes_cli.auth import fetch_nous_models, resolve_nous_runtime_credentials
-        with background_caller():  # never waits on or opens a challenge
+        with background_caller():  # a background read
             creds = resolve_nous_runtime_credentials()
         if creds:
             live = fetch_nous_models(api_key=creds.get("api_key", ""), inference_base_url=creds.get("base_url", ""))

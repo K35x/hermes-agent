@@ -395,7 +395,7 @@ def _resolve_nous_pricing_credentials() -> tuple[str, str]:
         from hermes_cli.anon_challenge import background_caller
         from hermes_cli.auth import resolve_nous_runtime_credentials
 
-        with background_caller():  # a pricing read never opens a free-tier challenge
+        with background_caller():  # a pricing read is background work
             creds = resolve_nous_runtime_credentials()
         if creds:
             api_key = creds.get("api_key", "") or ""

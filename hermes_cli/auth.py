@@ -1782,8 +1782,8 @@ def resolve_nous_access_token(
     ca_bundle: Optional[str] = None,
     refresh_skew_seconds: int = ACCESS_TOKEN_REFRESH_SKEW_SECONDS) -> str:
     """Refresh-aware Nous Portal token for managed tool gateways, connectors and account reads, never
-    the free model: a guest gets a live held token, else a connectors-only mint NAS never challenges.
-    Only a NAS from before hermes-portal#1516 challenges that mint; it is worked here as before."""
+    the free model: a guest gets a live held token, else a connectors-only mint. A 428 from an older
+    NAS is a terminal signin failure; this build works no browser challenge."""
     from hermes_cli.anon_challenge import run_with_challenge
     return run_with_challenge(lambda: _resolve_nous_access_token(
         timeout_seconds=timeout_seconds, insecure=insecure, ca_bundle=ca_bundle,

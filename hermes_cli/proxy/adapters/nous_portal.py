@@ -67,8 +67,8 @@ class NousPortalAdapter(UpstreamAdapter):
             if self._read_state() is None:
                 raise RuntimeError("Not logged into Nous Portal. Run `hermes auth add nous` first.")
             try:
-                # Every proxied request queues on self._lock: a free-tier browser challenge is
-                # announced and raised, never waited on while holding it.
+                # Every proxied request queues on self._lock: the token read is background work,
+                # never a wait while holding it.
                 with background_caller():
                     refreshed = resolve_nous_runtime_credentials(
                         force_refresh=force_refresh, stale_access_token=stale_access_token or None

@@ -1302,8 +1302,7 @@ def resolve_nous_runtime_credentials(
     from hermes_cli.anon_auth import AnonCredentialDead, clear_dead_guest
     from hermes_cli.anon_challenge import run_with_challenge
     try:
-        # A free-tier exchange may be answered with a browser challenge; it is worked here, after
-        # the exchange's locks have unwound, and the exchange is then run once more.
+        # A free-tier exchange that answers 428 is a terminal signin failure in this build.
         return run_with_challenge(lambda: _resolve_nous_runtime_credentials(
             timeout_seconds=timeout_seconds, insecure=insecure, ca_bundle=ca_bundle,
             force_refresh=force_refresh, stale_access_token=stale_access_token))
@@ -1453,7 +1452,7 @@ def _compute_nous_auth_status() -> dict[str, Any]:
     # obtained_at, and the deadline must not move with it (#135518).
     _apply_nous_grant_expiry(base_status, state)
     try:
-        # A status paint must not park on (or open a browser for) a free-tier challenge.
+        # A status paint runs as background work.
         from hermes_cli.anon_challenge import background_caller
         with background_caller():
             creds = resolve_nous_runtime_credentials()

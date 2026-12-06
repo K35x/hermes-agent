@@ -423,18 +423,13 @@ def exchange_anon_jwt(
 ) -> dict[str, Any]:
     """``POST /api/anonymous/token {token}`` -> ``{access_token, expires_in, inference_base_url, ...}``.
 
-    Raises :class:`AnonCredentialDead` on 404 ``unknown_token`` / 401 (reaped or claimed), and
-    :class:`~hermes_cli.anon_challenge.AnonChallengeRequired` (carrying what the status poll needs:
-    portal, credential, and the *auth_state* whose ``tls`` block the mint used) on a browser challenge.
+    Raises :class:`AnonCredentialDead` on 404 ``unknown_token`` / 401 (reaped or claimed). A 428 is
+    a terminal signin failure: this build performs no browser challenge.
     """
     from hermes_cli import anon_challenge
     response = client.post(
         f"{portal_base_url.rstrip('/')}/api/anonymous/token", headers=_anon_headers(),
         json={"token": anon_token, "client": anon_challenge.client_info(), "purpose": purpose})
-
-    def challenge(body: dict[str, Any]) -> AuthError:
-        return anon_challenge.challenge_error(
-            body, portal_base_url=portal_base_url, anon_token=anon_token, auth_state=auth_state)
 
     def signin(body: dict[str, Any]) -> AuthError:
         # Refused without an account, or a 428 this version has no primitive for: either way the
@@ -445,16 +440,13 @@ def exchange_anon_jwt(
         # The PoW verdict, kept out of the 428 sign-in catch-all below.
         return _anon_err(ANON_FAILURE_COPY[ANON_POW_REQUIRED], ANON_POW_REQUIRED)
 
-    # The challenge gate sits on the token exchange only; every other endpoint keeps the table.
+    # No browser challenge is worked in this build: every 428 is the signin dead end.
     payload = _raise_for_anon_status(response, action="token exchange", overrides={
-        (428, "challenge_required"): challenge, (428, "pow_"): proof_of_work, (428, None): signin,
+        (428, "challenge_required"): signin, (428, "pow_"): proof_of_work, (428, None): signin,
         (403, "signin_required"): signin, (403, "access_denied"): signin})
     if not isinstance(payload.get("access_token"), str) or not payload["access_token"]:
         logger.info("Nous free tier token exchange returned no token")
         raise _anon_err(ANON_FAILURE_COPY[ANON_SERVER_ERROR], ANON_SERVER_ERROR)
-    # A connectors-only grant must neither clear nor announce an inference challenge.
-    if not is_connectors_only(payload["access_token"]):
-        anon_challenge.note_optional_challenges(payload, portal_base_url)
     return payload
 
 
