@@ -642,7 +642,6 @@ async def _dashboard_selftest_loop() -> None:
 from hermes_cli import web_server_gateway as _gateway_mod
 from hermes_cli.web_server_gateway import _ACTION_LOG_FILES, _terminate_desktop_managed_gateway
 from hermes_cli.web_server_sessions import _auto_archive_ticker_loop
-from hermes_cli.web_server_chat import PTY_REGISTRY
 from hermes_cli.web_server_dashboard import (
     _discover_dashboard_plugins, _mount_plugin_api_routes, mount_spa,
 )
@@ -811,17 +810,12 @@ from hermes_cli.web_routers import (
     skills as _skills_routes,
     tools as _tools_routes,
     analytics as _analytics_routes,
-    chat_ws as _chat_ws_routes,
-    chat_workspaces as _chat_workspaces_routes,
     dashboard_ui as _dashboard_ui_routes,
-    webapp as _webapp_routes,
     shared_metrics as _shared_metrics_routes,
     delegation as _delegation_routes,
-    webapp_access as _webapp_access_routes,
     ui_preferences as _ui_preferences_routes,
     gateway_connections as _gateway_connections_routes,
     gateway_connections_reach as _gateway_connections_reach_routes,
-    webapp_relay_proxy as _webapp_relay_proxy_routes,
     peer as _peer_routes,
 )
 
@@ -862,16 +856,10 @@ app.include_router(_profiles_routes.router)
 app.include_router(_skills_routes.router)
 app.include_router(_tools_routes.router)
 app.include_router(_analytics_routes.router)
-app.include_router(_chat_ws_routes.router)
-app.include_router(_chat_workspaces_routes.router)
 app.include_router(_dashboard_ui_routes.router)
-app.include_router(_webapp_routes.router)
-# The saved-connections proxy checks its surface per request (WebSocket routes take no Request).
-app.include_router(_webapp_relay_proxy_routes.router)
 app.include_router(_peer_routes.router)
 app.include_router(_shared_metrics_routes.router)
 app.include_router(_delegation_routes.router)
-app.include_router(_webapp_access_routes.router, dependencies=[_Depends(_route_on("web_access"))])
 app.include_router(_ui_preferences_routes.router, dependencies=[_Depends(_route_on("ui_preferences"))])
 app.include_router(_gateway_connections_routes.router, dependencies=[_Depends(_route_on("gateway_connections"))])
 app.include_router(_gateway_connections_reach_routes.router, dependencies=[_Depends(_route_on("gateway_connections"))])
