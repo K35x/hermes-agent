@@ -77,17 +77,3 @@ def background_caller():
 def run_with_challenge(exchange: Callable[[], T]) -> T:
     """Run *exchange*. This build has no browser challenge to work."""
     return exchange()
-
-
-def pending_challenge() -> None:
-    """No browser challenge is ever created, so there is none to report."""
-    return
-
-
-def record_host_outcome(url: str, attempt: int, outcome: str) -> bool:
-    """No challenge window exists to record an outcome for."""
-    return False
-
-
-def reset_for_tests() -> None:
-    return

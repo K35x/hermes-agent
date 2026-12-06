@@ -1,4 +1,4 @@
-import type { BillingStepUpVerificationPayload, FreeTierChallengePayload } from '@hermes/shared/gateway-events'
+import type { BillingStepUpVerificationPayload } from '@hermes/shared/gateway-events'
 
 import { t } from '../i18n/runtime.js'
 
@@ -32,33 +32,5 @@ export function createBillingVerificationPresenter(
     }
 
     void openExternalUrl(url)
-  }
-}
-
-/**
- * `free_tier.challenge`: the account service wants a browser check before it
- * mints the free-tier token (hermes_cli/anon_challenge.py). The gateway polls
- * for the result on its own; this only puts the link where the user is. An
- * optional check is the desktop's to run hidden, never the user's. One browser
- * tab per ticket, however many attempts resume it.
- */
-export function createFreeTierChallengePresenter(
-  sys: Sys,
-  openExternalUrl: OpenUrl
-): (challenge: FreeTierChallengePayload | undefined) => void {
-  const opened = new Set<string>()
-
-  return challenge => {
-    if (!challenge?.required || !challenge.url) {
-      return
-    }
-
-    sys(challenge.message)
-    sys(challenge.url)
-
-    if (!opened.has(challenge.url)) {
-      opened.add(challenge.url)
-      void openExternalUrl(challenge.url)
-    }
   }
 }

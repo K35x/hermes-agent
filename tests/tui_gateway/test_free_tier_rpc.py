@@ -53,9 +53,6 @@ def test_status_is_pull_from_local_state_and_ack_persists_on_the_identity(guest,
 
 def test_status_never_carries_a_browser_challenge(guest):
     assert "challenge" not in _call("free_tier.status")
-    assert _call("free_tier.challenge_result",
-                 {"url": "https://portal.example.test/challenge?code=t", "outcome": "error"}) == {"accepted": False}
-    assert "challenge" not in _call("free_tier.status")
 
 
 def test_billing_state_answers_the_free_tier_locally(guest, monkeypatch):

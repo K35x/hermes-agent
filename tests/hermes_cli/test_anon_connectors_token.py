@@ -152,7 +152,6 @@ class TestInferenceCallers:
         nas.challenge_never_clears = True
         with anon_challenge.background_caller(), pytest.raises(anon_auth.AuthError):
             resolve_nous_runtime_credentials()
-        assert anon_challenge.pending_challenge() is None
         assert _scope(auth_mod.resolve_nous_access_token()) == "connectors:invoke"
 
     def test_a_connectors_caller_resolves_after_an_inference_challenge(self, trial):

@@ -124,8 +124,6 @@ import {
   readBundleSwapStamp,
   relaunchIntoSwappedBundle
 } from './bundle-swap'
-import { CHALLENGE_PARTITION } from './challenge-window'
-import { registerChallengeWindowIpc } from './challenge-window-ipc'
 import { provisionCliLinks, shouldProvisionBundledCliLinks } from './cli-provision'
 import { readClipboardImagePng } from './clipboard-image'
 import { registerClipboardTextIpc } from './clipboard-ipc'
@@ -16216,15 +16214,6 @@ ipcMain.on('hermes:devtools:disable-f12', (_event, on) => {
   } catch (error) {
     rememberLog(`[disable-f12] write failed: ${errorMessage(error)}`)
   }
-})
-
-// Free-tier browser challenge: a hidden portal window (electron/challenge-window.ts).
-registerChallengeWindowIpc({
-  isReady: () => app.isReady(),
-  getSession: () => session.fromPartition(CHALLENGE_PARTITION),
-  resolvePortalBaseUrl,
-  createWindow: options => new BrowserWindow(options),
-  rememberLog
 })
 
 ipcMain.handle('hermes:openExternal', async (_event, url) => {
