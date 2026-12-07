@@ -16,42 +16,9 @@ def _gw():
     return gateway
 
 
-# Built-in per-platform setup config (env vars, instructions, prompts). Telegram, WhatsApp, Email,
-# SMS, etc. live in plugins/platforms/<name>/ and are discovered via the platform registry.
-_PLATFORMS = [
-    {
-        "key": "mattermost", "label": "Mattermost", "emoji": "💬", "token_var": "MATTERMOST_TOKEN",
-        "setup_instructions": [
-            "1. In Mattermost: Integrations → Bot Accounts → Add Bot Account",
-            "   (System Console → Integrations → Bot Accounts must be enabled)",
-            "2. Give it a username (e.g. hermes) and copy the bot token",
-            "3. Works with any self-hosted Mattermost instance — enter your server URL",
-            "4. Find your user ID (the profile dialog does not show it):",
-            "   Admins: System Console → User Management → Users → open your user.",
-            "   Anyone: while logged in, open <server>/api/v4/users/me in a browser tab.",
-            "   With the bot token: GET <server>/api/v4/users/username/<your-username>.",
-            "   Copy the \"id\" field. /users/me with the bot token returns the bot's ID.",
-            "   ⚠ This is NOT your username — it's a 26-character alphanumeric ID.",
-            "5. To get a channel ID: click the channel name → View Info → copy the ID",
-        ],
-        "vars": [
-            {"name": "MATTERMOST_URL", "prompt": "Server URL (e.g. https://mm.example.com)",
-             "password": False, "help": "Your Mattermost server URL. Works with any self-hosted instance."},
-            {"name": "MATTERMOST_TOKEN", "prompt": "Bot token", "password": True,
-             "help": "Paste the bot token from step 2 above."},
-            {"name": "MATTERMOST_ALLOWED_USERS", "prompt": "Allowed user IDs (comma-separated)",
-             "password": False, "is_allowlist": True,
-             "help": "Your user ID from step 4 above (26 characters, not your @username)."},
-            {"name": "MATTERMOST_HOME_CHANNEL",
-             "prompt": "Home channel ID (for cron/notification delivery, or empty to set later with /sethome)",
-             "password": False, "help": "Channel ID where Hermes delivers cron results and notifications."},
-            {"name": "MATTERMOST_REPLY_MODE",
-             "prompt": "Reply mode — 'off' for flat messages, 'thread' for threaded replies (default: off)",
-             "password": False,
-             "help": "off = flat channel messages, thread = replies nest under your message."},
-        ],
-    },
-]
+# Built-in per-platform setup config. Telegram and Discord live in plugins/platforms/<name>/
+# and are discovered via the platform registry.
+_PLATFORMS: list[dict] = []
 
 
 def _all_platforms(catalog: bool = False) -> list[dict]:
@@ -67,8 +34,7 @@ def _all_platforms(catalog: bool = False) -> list[dict]:
     except Exception as e:
         _gw().logger.debug("plugin discovery failed during platform enumeration: %s", e)
 
-    hide_matrix = sys.platform == "win32"
-    platforms = [dict(p) for p in _gw()._PLATFORMS if not (hide_matrix and p.get("key") == "matrix")]
+    platforms = [dict(p) for p in _gw()._PLATFORMS]
     by_key = {p["key"]: p for p in platforms}
 
     try:
@@ -77,7 +43,7 @@ def _all_platforms(catalog: bool = False) -> list[dict]:
         return platforms
 
     for entry in platform_registry.all_entries():
-        if entry.name in by_key or (hide_matrix and entry.name == "matrix"):
+        if entry.name in by_key:
             continue
         platforms.append(_registry_row(entry))
     if catalog:

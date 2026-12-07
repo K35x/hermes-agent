@@ -108,7 +108,7 @@ _FRONTEND_FILES = {
 # The WhatsApp bridge's ``node --test`` suites run in the JS & TS job, so a
 # change to the bridge or to the Python adapter that speaks its protocol
 # selects ``frontend``.
-_WHATSAPP_BRIDGE = ("scripts/whatsapp-bridge/", "plugins/platforms/whatsapp/")
+_WHATSAPP_BRIDGE = ("scripts/whatsapp-bridge/",)
 # Shift every package's tree (pnpm-workspace.yaml carries the overrides;
 # oxlint.config.shared.mts is imported by every workspace's oxlint config).
 _ROOT_NPM = {

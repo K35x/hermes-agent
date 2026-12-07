@@ -116,7 +116,7 @@ MESSAGING_OFF_LINE = "Messaging switched off: "
 # but the agent's bots and scheduled jobs are not running until it does.
 GATEWAY_DOWN_LINE = "Gateway did not start again: "
 # Inbound HTTP endpoints, not bots: two agents can serve them at once, and the API server is the host's.
-_NOT_BOTS = frozenset({"api_server", "webhook", "msgraph_webhook", "local"})
+_NOT_BOTS = frozenset({"api_server", "webhook", "local"})
 _EXTERNAL = "_external/"
 _NOUS = "nous"
 

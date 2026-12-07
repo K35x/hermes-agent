@@ -106,42 +106,13 @@ def _ensure_discord_mock():
     sys.modules.setdefault("discord.opus", discord_mod.opus)
 
 
-def _ensure_slack_mock():
-    """Install mock slack modules so SlackAdapter can be imported."""
-    if _real_module_available("slack_bolt") and _real_module_available("slack_sdk"):
-        return  # Real libraries installed — never shadow them with mocks
-
-    slack_bolt = MagicMock()
-    slack_bolt.async_app.AsyncApp = MagicMock
-    slack_bolt.adapter.socket_mode.async_handler.AsyncSocketModeHandler = MagicMock
-
-    slack_sdk = MagicMock()
-    slack_sdk.web.async_client.AsyncWebClient = MagicMock
-
-    for name, mod in [
-        ("slack_bolt", slack_bolt),
-        ("slack_bolt.async_app", slack_bolt.async_app),
-        ("slack_bolt.adapter", slack_bolt.adapter),
-        ("slack_bolt.adapter.socket_mode", slack_bolt.adapter.socket_mode),
-        ("slack_bolt.adapter.socket_mode.async_handler", slack_bolt.adapter.socket_mode.async_handler),
-        ("slack_sdk", slack_sdk),
-        ("slack_sdk.web", slack_sdk.web),
-        ("slack_sdk.web.async_client", slack_sdk.web.async_client),
-    ]:
-        sys.modules.setdefault(name, mod)
-
-
 _ensure_telegram_mock()
 _ensure_discord_mock()
-_ensure_slack_mock()
 
 import discord
 from plugins.platforms.telegram.adapter import TelegramAdapter
 from plugins.platforms.discord.adapter import DiscordAdapter
 
-import plugins.platforms.slack.adapter as _slack_mod
-_slack_mod.SLACK_AVAILABLE = True
-from plugins.platforms.slack.adapter import SlackAdapter
 
 
 # Platform-generic factories
@@ -277,9 +248,6 @@ def make_adapter(platform: Platform, runner=None):
         with patch.object(ThreadParticipationTracker, "_load", return_value=set()):
             adapter = DiscordAdapter(config)
         platform_key = Platform.DISCORD
-    elif platform == Platform.SLACK:
-        adapter = SlackAdapter(config)
-        platform_key = Platform.SLACK
     else:
         adapter = TelegramAdapter(config)
         platform_key = Platform.TELEGRAM
@@ -310,7 +278,7 @@ async def send_and_capture(adapter, text: str, platform: Platform, **event_kwarg
 
 
 # Parametrized fixtures for platform-generic tests
-@pytest.fixture(params=[Platform.TELEGRAM, Platform.DISCORD, Platform.SLACK], ids=["telegram", "discord", "slack"])
+@pytest.fixture(params=[Platform.TELEGRAM, Platform.DISCORD], ids=["telegram", "discord"])
 def platform(request):
     return request.param
 

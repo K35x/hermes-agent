@@ -11,10 +11,6 @@ drift breaks a test instead of a user's formatting.
 Oracles (all imported, never reimplemented):
   telegram  plugins.platforms.telegram.adapter.TelegramAdapter.format_message
             (standard markdown → Telegram MarkdownV2)
-  slack     plugins.platforms.slack.adapter.SlackAdapter.format_message
-            (standard markdown → Slack mrkdwn)
-  whatsapp  gateway.platforms.whatsapp_common.WhatsAppBehaviorMixin
-            .format_message (standard markdown → WhatsApp formatting)
   discord   plugins.platforms.discord.adapter.DiscordAdapter.format_message
             (GFM tables → bullet groups; otherwise identity)
 
@@ -139,19 +135,13 @@ def corpus() -> list[dict[str, str]]:
 
 def _oracles() -> dict[str, Callable[[str], str]]:
     from plugins.platforms.telegram.adapter import TelegramAdapter
-    from plugins.platforms.slack.adapter import SlackAdapter
     from plugins.platforms.discord.adapter import DiscordAdapter
-    from gateway.platforms.whatsapp_common import WhatsAppBehaviorMixin
-
-    wa = object.__new__(WhatsAppBehaviorMixin)  # format_message needs no __init__
 
     return {
         # These format_message implementations are self-free (asserted by
         # tests/conformance/test_vector_generator.py) — invoked unbound.
         "telegram": lambda s: TelegramAdapter.format_message(None, s),  # type: ignore[arg-type]
-        "slack": lambda s: SlackAdapter.format_message(None, s),  # type: ignore[arg-type]
         "discord": lambda s: DiscordAdapter.format_message(None, s),  # type: ignore[arg-type]
-        "whatsapp": wa.format_message,
     }
 
 
@@ -167,14 +157,6 @@ _EXPECT_OVERRIDES: dict[str, dict[str, tuple]] = {
         "unclosed-fence": ("divergent", "unterminated fence: native escapes as prose, connector HTML may close the block — degraded either way, never a 400"),
         "placeholder-injection": ("divergent", "NUL placeholder tokens are renderer-internal; each side neutralizes its own pattern"),
         "whitespace-only": ("divergent", "native collapses to empty-ish prose, connector HTML preserves — cosmetic"),
-    },
-    "slack": {
-        "placeholder-injection": ("divergent", "\\x00SL tokens are the native renderer's own placeholder alphabet; connector uses a different scheme"),
-        "unclosed-fence": ("divergent", "unterminated fence handling differs; both degrade without dropping content"),
-    },
-    "whatsapp": {
-        "placeholder-injection": ("divergent", "placeholder alphabets are renderer-internal"),
-        "unclosed-fence": ("divergent", "unterminated fence handling differs; both degrade without dropping content"),
     },
     "discord": {
         "table-simple": ("divergent", "native converts GFM tables to bullet groups; connector passes raw markdown through (port deferred — parity report Phase 4/oracle section)"),

@@ -6,6 +6,7 @@ from functools import partial
 import hashlib
 import json
 import logging
+import re
 from pathlib import Path
 
 from gateway.session_contract import SessionRef, Submission
@@ -14,6 +15,12 @@ from persistence.core.errors import AuthorityRefusal
 
 logger = logging.getLogger(__name__)
 _forward_identity = ContextVar('a2a_forward_identity', default=None)
+
+
+def _safe_context_slug(value: str, max_len: int = 96) -> str:
+    """Sanitize attacker-provided context ids before using in session titles."""
+    slug = re.sub(r"[^A-Za-z0-9_.-]+", "-", str(value or "")).strip("-._")
+    return (slug or "ctx")[:max_len]
 
 
 def build_forward_policy(params, config, *, private_secrets):
@@ -115,7 +122,6 @@ async def forward(connection, params):
         # titled row never proves it belongs to this exact conversation. Never adopt or retitle
         # it (that would hand one peer another's history), and never refuse every peer whose
         # slug collides: start this identity's own canonical session and leave the old row be.
-        from plugins.platforms.a2a.adapter import _safe_context_slug
         title = f'a2a-{params["agent"]}-{_safe_context_slug(params["context_id"])}'
         legacy = store.sessions.get_by_title(title)
         if legacy is not None:

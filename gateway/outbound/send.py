@@ -17,7 +17,7 @@ from gateway.outbound.senders import (
     _AUDIO_EXTS, _DEFAULT_CAPTION_LIMIT, _IMAGE_EXTS, _NO_DELIVERABLE, _VIDEO_EXTS, _VOICE_EXTS,
     SharedBotTargetRefused, _adapter_media_method, _error, _live_adapter, _media_caption_split,
     _optional_sender_kwargs, _plugin_standalone_sender, _registry_standalone_send, _resolve_slack_user_target,
-    _sanitize_error_text, _send_matrix_via_adapter)
+    _sanitize_error_text)
 from tools.context import run_async
 from tools.registry import tool_error
 
@@ -665,12 +665,10 @@ def _via_adapter_route(p, pc, cid, chunk, media, tid, fd):
 # ``StandaloneSendPolicy.media_via_adapter`` (WeCom). Names resolve at call time so tests can
 # monkeypatch the senders.
 _CHUNKED_ROUTES = {
-    "matrix": (False, [], lambda p, pc, cid, chunk, media, tid, fd: _send_matrix_via_adapter(
-        pc, cid, chunk, media_files=media, thread_id=tid)),
     "slack": (False, [], _via_adapter_route)}
 _MEDIA_VIA_ADAPTER_ROUTE = (True, None, _via_adapter_route)
 
-_MEDIA_PLATFORMS_NOTE = "telegram, discord, matrix, weixin, signal, feishu, whatsapp and slack"
+_MEDIA_PLATFORMS_NOTE = "telegram, discord, weixin and feishu"
 
 
 async def _send_to_platform(platform, pconfig, chat_id, message, thread_id=None, media_files=None,

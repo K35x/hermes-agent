@@ -49,7 +49,9 @@ def test_all_builtins_have_checker_or_generic_token_path():
         pass
 
     # Every built-in should be in one of the sets
-    all_builtins = set(_BUILTIN_PLATFORM_VALUES)
+    retired_values = {"whatsapp", "whatsapp_cloud", "slack", "signal", "mattermost",
+                      "matrix", "email", "sms", "bluebubbles"}
+    all_builtins = set(_BUILTIN_PLATFORM_VALUES) - retired_values
     missing = (
         all_builtins
         - generic_token_values
