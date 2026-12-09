@@ -1,4 +1,4 @@
-"""Session row decoding, prompt cleanup and the kanban ownership reads."""
+"""Session row decoding and prompt cleanup."""
 
 
 import json
