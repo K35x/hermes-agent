@@ -89,7 +89,7 @@ _LOCAL_INTERACTIVE_SOURCES = frozenset({"cli", "tui", "gui", "acp"})
 
 def is_local_interactive_session() -> bool:
     """True for a classic CLI, TUI, Desktop or ACP session's turn, read from the launch policy the gateway
-    froze at ``session.create`` (never a per-turn client flag). Kanban, cron and forwarded routes keep
+    froze at ``session.create`` (never a per-turn client flag). Cron and forwarded routes keep
     their own sources and stay out."""
     try:
         from gateway.session_policy import active_policy
@@ -253,8 +253,8 @@ def _is_single_query_approval_context() -> bool:
 
 def _is_hermes_launched_single_query() -> bool:
     """True when a Hermes turn, not a person, started this single-query run: its ``hermes chat -q`` ran
-    under the terminal tool (a Kanban wake's command, a background process, a delegate) or it is a
-    Kanban worker. A gateway-admitted turn reads the admission (``hermes_launched``, which the CLI sends
+    under the terminal tool (a background process, a delegate). A gateway-admitted turn reads the
+    admission (``hermes_launched``, which the CLI sends
     from :mod:`agent.turn_lineage`); an in-process ``-q`` reads that lineage directly."""
     if finite_turn_required() is not None:
         return hermes_launched_turn()

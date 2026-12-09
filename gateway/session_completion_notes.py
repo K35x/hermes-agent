@@ -9,7 +9,7 @@ outcome, note or turn, covers the whole batch. When that admission comes up for 
 viewer attached (the authority's own subscriber records) the executor records it in the session's
 history, where the next turn sees it, and settles the admission without a model call. Queue order, restart survival and
 exactly-once are the admission contract's. With a viewer attached it runs as the turn it always was,
-except a local cron result, which is always a note; messaging, Kanban, ``/loop`` and heartbeat wakes
+except a local cron result, which is always a note; messaging, ``/loop`` and heartbeat wakes
 never reach here.
 
 A result the parent carries on from (``resumes_parent``: an async delegation's final result, a

@@ -32,8 +32,8 @@ def unattended_turn():
 
 
 def hermes_launched_turn():
-    """A finite turn a Hermes turn submitted (its ``chat -q`` ran under the terminal tool, or a Kanban
-    worker): no person asked for it, so its remote repository writes are refused like the
+    """A finite turn a Hermes turn submitted (its ``chat -q`` ran under the terminal tool): no
+    person asked for it, so its remote repository writes are refused like the
     starting turn's (``approval.gate``). Admission only ever adds this, never clears it."""
     return _hermes_launched_turn.get()
 

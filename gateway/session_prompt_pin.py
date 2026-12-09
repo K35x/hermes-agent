@@ -1,6 +1,6 @@
 """SessionStore prompt pins: the durable snapshot of the system-prompt inputs internal turns reuse.
 
-Internal events (kanban wakes, delegation completions, startup resume) reuse the last human turn's
+Internal events (delegation completions, startup resume) reuse the last human turn's
 session-context bytes and channel prompt so the system prompt stays byte-stable; the routing entry
 carries that snapshot so a gateway restart does not flip it (#125793).
 """

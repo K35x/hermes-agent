@@ -831,7 +831,7 @@ class SessionAuthority:
 
     async def receipt(self, actor, ref, admission_id):
         self.authorize(actor, ref, 'session:submit')
-        # Off the owner loop like the cancel and claim paths: Kanban workers poll this route, and
+        # Off the owner loop like the cancel and claim paths: polling clients read this route, and
         # the synchronous read was caught in watchdog stacks stalling every session (#145022).
         store = authority_persistence(self)
         # Before the row read: a full-disk reply's settlement commits, then clears ``shown``, so a row

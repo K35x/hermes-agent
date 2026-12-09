@@ -346,7 +346,7 @@ def finish_text_response(
 
     # A provider may end a degenerate loop normally with finish_reason="stop" instead of
     # exhausting its output cap (#100716). Check every completed visible text response before
-    # any verify/kanban interim emission or durable transcript write.
+    # any verify interim emission or durable transcript write.
     # Runaway scale and shape only: a completed answer the user asked to be repetitive is
     # delivered, unlike a length-truncated fragment that burned the whole budget.
     if (

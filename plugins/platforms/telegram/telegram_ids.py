@@ -51,7 +51,7 @@ def parse_send_target(ref):
 def parse_telegram_message_id(value: Any) -> int | None:
     """A reply anchor as a Telegram message id (a positive int), or ``None`` when it is not one.
 
-    Anchors are opaque event ids upstream: a route wake (kanban-wake, loop-tick) carries a synthetic
+    Anchors are opaque event ids upstream: a route wake (loop-tick) carries a synthetic
     JSON identity, and raw ``int()`` on it failed every reply into the session (#139611); an
     unanchored reply is strictly better than a failed send."""
     if isinstance(value, bool):

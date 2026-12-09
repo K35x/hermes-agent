@@ -106,7 +106,7 @@ def _calling_session_project_id(conn, task_id: Optional[str]) -> tuple[bool, Opt
     """``(scoped, project_id)`` for the calling session. The GUI gateway registers each session's
     workspace (``cwd_source``) in the terminal override table, and a Desktop or TUI chat the gateway
     owns runs its turn with its frozen policy bound (its ``cwd`` is the workspace); any other caller
-    (CLI, scripts, kanban) is unscoped and falls back to the profile-global pointer."""
+    (CLI, scripts) is unscoped and falls back to the profile-global pointer."""
     from hermes_cli import projects_db as pdb
     from tools.terminal_tool import resolve_task_overrides
     overrides = resolve_task_overrides(task_id) if task_id else {}

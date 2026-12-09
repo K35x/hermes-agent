@@ -210,7 +210,7 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
     def profile_name(self) -> str:
         """Active profile name (``"default"``, the ``~/.hermes/profiles/<name>`` id, or ``"custom"``),
         derived from ``HERMES_HOME`` — not ``_cli_ref``, which is None outside the interactive CLI —
-        so gateway and kanban workers get it too."""
+        so gateway workers get it too."""
         try:
             from hermes_cli.profiles import get_active_profile_name
             return get_active_profile_name()

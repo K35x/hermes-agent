@@ -186,7 +186,7 @@ def _profile_model_request(cfg: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _refuse_under_worker_snapshot(home: Path) -> None:
-    """A managed worker (kanban, safe mode, managed sessions) runs on the session config frozen at creation:
+    """A managed worker (safe mode, managed sessions) runs on the session config frozen at creation:
     every config reader returns that snapshot and the process never opens profile files, so another profile's
     config.yaml is unreachable here. Refuse rather than pair the launch profile's model with the target's keys."""
     from agent.safe_worker_policy import worker_config_snapshot

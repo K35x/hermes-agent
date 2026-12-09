@@ -93,7 +93,7 @@ def process_birth(proc) -> float:
 
 
 def worker_birth(proc) -> float:
-    """The birth a managed worker's identity fences compare: its hello, its scope and the Kanban
+    """The birth a managed worker's identity fences compare: its hello, its scope and its
     owner receipt. :func:`process_birth`, except on Linux, where psutil's ``create_time()`` adds the
     ``/proc/stat`` btime it re-reads on every call. WSL2 re-anchors btime after host sleep, so the
     owner read a live worker's birth shifted from the one it reported and refused it (KB-12). The

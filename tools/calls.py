@@ -129,7 +129,7 @@ def _dispatch_bridge_tool(function_name: str, function_args: dict[str, Any],
     if not ts.is_bridge_tool(function_name):
         return None
     # Un-collapsed catalog scoped to the session's toolsets, so a restricted
-    # session (subagent, kanban worker) can't reach the whole registry via the bridge.
+    # session (subagent) can't reach the whole registry via the bridge.
     try:
         current_defs = schemas.get_tool_definitions(enabled_toolsets=enabled_toolsets, disabled_toolsets=disabled_toolsets,
                                             quiet_mode=True, skip_tool_search_assembly=True) or []

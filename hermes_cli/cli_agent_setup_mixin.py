@@ -290,7 +290,7 @@ class CLIAgentSetupMixin:
             from hermes_cli.auth import AuthError, is_rate_limited_auth_error
             self._credentials_rate_limited = bool(_primary_exc) and is_rate_limited_auth_error(_primary_exc)
             # Only an explicit re-authentication requirement is terminal. Unknown
-            # resolver/network failures must not acquire the sticky Kanban block.
+            # resolver/network failures must not acquire the sticky credentials block.
             self._credentials_terminal = isinstance(_primary_exc, AuthError) and _primary_exc.relogin_required
             message = format_runtime_provider_error(_primary_exc) if _primary_exc else t("cli.startup.provider_resolution_failed")
             if getattr(self, "tool_progress_mode", "full") == "off":

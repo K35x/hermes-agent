@@ -4,7 +4,7 @@ While the gateway drains (a restart or ``hermes update`` waiting on in-flight tu
 ``agent.restart_after_turn_timeout``), the in-process ticker skips dispatch (``can_dispatch``).
 The one-shot grace (120s) kept counting from the due time, so a one-shot due mid-drain was retired
 as missed by the next gateway's first tick whenever the drain outlasted the grace: an update that
-waited three minutes on a Kanban turn dropped the reminder the user scheduled for that minute.
+waited three minutes on an in-flight turn dropped the reminder the user scheduled for that minute.
 
 Each held tick stamps ``<cron store>/dispatch_held.json`` (``since`` = first held tick, ``last`` =
 latest). It crosses the restart: the next gateway reads it from the same store. A one-shot that

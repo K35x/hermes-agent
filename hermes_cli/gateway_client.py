@@ -315,7 +315,7 @@ def _session_ticket(home: Path, endpoint, *, purpose="interactive", scope=None, 
 
 
 # A restart's after-turn wait admits clients so a human can answer a parked prompt (#139041). A machine
-# poller held in it (a Kanban worker reading its card's receipt) keeps the turn the wait is waiting
+# poller held in it (a machine client reading a receipt) keeps the turn the wait is waiting
 # on alive, so the restart, and ``hermes update`` behind it, is held until its cap.
 _REFUSE_RESTART_WAIT: contextvars.ContextVar[bool] = contextvars.ContextVar("refuse_restart_wait", default=False)
 
@@ -363,7 +363,7 @@ async def connect_gateway(endpoint=None, subject=None, *, max_size=DEFAULT_MAX_F
         refused = run_elsewhere_verdict(get_hermes_home())  # as given: resolving may lead out of the root
         home = gateway_profile_home(get_hermes_home())
         # A client's own start: the daemon it may launch ends itself once idle (no client, adapter,
-        # cron/kanban work or admission), and the next client starts a fresh one.
+        # cron work or admission), and the next client starts a fresh one.
         result = refused or await asyncio.to_thread(ensure_gateway_runtime, home, idle_exit=True)
         if not attachable(result) or (_REFUSE_RESTART_WAIT.get() and result.state != "ready"):
             detail = getattr(result, "detail", None)

@@ -29,8 +29,8 @@ from persistence.conversation.search import SearchHit, SearchSort
 from persistence.conversation.sessions import BOUNDARY_END_REASONS, RecentBrowseQuery, SessionRecord
 from persistence.sqlite._state.common import _PREVIEW_MAX_CHARS
 
-# Hidden from browsing/searching — integrations (HERMES_SESSION_SOURCE=tool), delegate
-# subagent runs, kanban workers are not the user's history.
+# Hidden from browsing/searching — integrations (HERMES_SESSION_SOURCE=tool) and delegate
+# subagent runs are not the user's history.
 _HIDDEN_SESSION_SOURCES = ("kanban", "subagent", "tool")
 # Searchable but DEMOTED below interactive sessions: cron vocabulary dominates bare
 # BM25 and starves out the user's own sessions ("recall blindness").

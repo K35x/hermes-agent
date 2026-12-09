@@ -78,7 +78,7 @@ def get_current_runtime(config: dict) -> str:
 def get_configured_codex_binary(config: dict) -> str:
     """``model.codex_bin`` (one argv element, never shell-parsed) or bare ``codex`` from PATH.
 
-    Gateway/service/Kanban-worker processes often run with a minimal PATH that lacks the codex
+    Gateway/service processes often run with a minimal PATH that lacks the codex
     CLI (e.g. a desktop-bundled ``.../Codex.app/Contents/Resources/codex``), so users need a
     config-level override for every codex spawn site (#61360)."""
     model_cfg = config.get("model") if isinstance(config, dict) else None

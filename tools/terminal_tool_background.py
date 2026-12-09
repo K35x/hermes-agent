@@ -56,7 +56,7 @@ _AUTO_BACKGROUND_NOTE = (
 _ASYNC_UNSUPPORTED_NOTE = (
     'notify_on_complete / watch_patterns are not available in this session — it cannot receive '
     'an async completion after the turn ends (a one-shot runner such as `hermes -z`, a /bg '
-    'background task, a cron job, a Kanban worker, a hosted agent, or a stateless HTTP endpoint). The process is running in the '
+    'background task, a cron job, a hosted agent, or a stateless HTTP endpoint). The process is running in the '
     "background; retrieve its result with process_manage(action='poll') or process_manage(action='wait')."
 )
 
@@ -105,7 +105,7 @@ def _spawn(process_registry, *, env, env_type, command, cwd, effective_task_id, 
 
 
 def _apply_async_support(proc_session, result_data, notify_on_complete, watch_patterns):
-    """Finite sessions (stateless HTTP, one-shot Kanban workers) can't route a
+    """Finite sessions (stateless HTTP, one-shot runs) can't route a
     completion back after the turn ends: drop the flags and tell the agent to
     poll. Otherwise stamp gateway routing. Returns (notify, watch_patterns)."""
     if not (notify_on_complete or watch_patterns):

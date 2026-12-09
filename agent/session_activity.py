@@ -16,7 +16,7 @@ ACTIVITY_DESCRIPTION_MAX = 120
 
 # Durable SessionDB heartbeat cadence. Contract: MUST stay >= 30s — the SessionDB write path is contended and
 # this observation-only projection never justifies extra write pressure. A code constant on purpose (no config
-# can make it a high-frequency writer); matches the kanban auto-heartbeat. force_persist and terminal
+# can make it a high-frequency writer); matches the session-activity auto-heartbeat. force_persist and terminal
 # compression stamps (see TERMINAL_COMPRESSION_PROVENANCES) are the only bypasses.
 SESSION_ACTIVITY_HEARTBEAT_MIN_INTERVAL_SECONDS = 60.0
 

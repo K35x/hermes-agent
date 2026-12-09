@@ -12,8 +12,8 @@ whether or not the plugin's own process is running:
   inbound fire runs its jobs;
 - CLI commands that run a turn (chat, ``acp``, ``cron run``/``tick``, ...) exit 1 and
   ``hermes serve``/``dashboard`` exit 78 before they start, and the gateway process exits 78;
-- ``profiles_to_serve()`` leaves it out, so the host gateway (platforms, cron, Kanban watchers,
-  ``/p/<profile>/`` routes), the Desktop cron ticker and the Kanban dispatcher skip it;
+- ``profiles_to_serve()`` leaves it out, so the host gateway (platforms, cron watchers,
+  ``/p/<profile>/`` routes) and the Desktop cron ticker skip it;
 - ``hermes gateway ensure`` refuses it (``profile_runs_elsewhere``), the dashboard's cron,
   session, file and Webapp requests for it answer 409, and a dashboard session's deferred agent
   build refuses before the profile's MCP servers are started.

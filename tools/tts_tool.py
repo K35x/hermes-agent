@@ -114,7 +114,7 @@ DEFAULT_PROVIDER = "edge"
 
 def _default_output_dir() -> str:
     """The active profile's audio output dir, resolved per call: long-lived multi-profile runtimes
-    (dashboard console, TUI/Desktop backend, cron, kanban workers) import this module once under the
+    (dashboard console, TUI/Desktop backend, cron) import this module once under the
     launch HERMES_HOME and later scope requests to another profile via
     ``hermes_constants.set_hermes_home_override()`` (#98749)."""
     return str(get_hermes_dir("cache/audio", "audio_cache"))

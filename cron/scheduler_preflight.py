@@ -398,8 +398,8 @@ def shared_route_adapters_for_current_home(primary_adapters) -> SharedRouteAdapt
 
 
 def has_credential_platform(adapters, owned=None) -> bool:
-    """True when the profile has a bot of its own. Any local session (Desktop chat, CLI run, Kanban
-    worker) adds a ``LOCAL`` adapter, which holds no platform credential: a profile with only that is
+    """True when the profile has a bot of its own. Any local session (Desktop chat, CLI run) adds a
+    ``LOCAL`` adapter, which holds no platform credential: a profile with only that is
     still a credentialless satellite that may ride routed primary adapters. ``owned`` is the
     profile's ``_profile_bot_platforms`` entry: a bot that dropped leaves the live map while it
     disconnects and reconnects, and borrowing the primary meanwhile would send through the wrong bot."""

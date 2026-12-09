@@ -3143,7 +3143,7 @@ def _carry_session_state_to_child(agent: Any, old_session_id: str, old_title: An
 
 def _compression_child_source(agent: Any, parent_session_id: str) -> str:
     """The parent row's persisted source: a compression child is the same conversation, so a ``--source tool``,
-    ``oneshot`` or inherited ``kanban`` label must not degrade to the bare ``agent.platform`` (#112550)."""
+    ``oneshot`` or inherited historical ``kanban`` label must not degrade to the bare ``agent.platform`` (#112550)."""
     from agent.agent_init_session import agent_interface
     store = agent_interface(agent)
     source = None

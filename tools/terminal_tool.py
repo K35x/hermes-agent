@@ -505,7 +505,7 @@ def _routed_home_task_key(profile_scoped: bool) -> Optional[str]:
 
 
 def _sessionless_container_key(profile_scoped: bool) -> str:
-    """Container key when no session is bound (CLI, cron, kanban dispatcher workers).
+    """Container key when no session is bound (CLI, cron).
 
     A routed home override keeps its existing key. Persistent Docker whose
     process home is a named profile reuses ``profile:<name>`` — the same key
@@ -554,7 +554,7 @@ def _resolve_container_task_id(task_id: Optional[str]) -> str:
        default-profile gateway sessions share ONE container; other backends key
        ``session:<key>`` so switching profiles can't reuse another profile's
        SSHEnvironment on the wrong host.
-    4. No session key (CLI, cron, kanban workers): ``shared:<key>`` when opted in
+    4. No session key (CLI, cron): ``shared:<key>`` when opted in
        (else a CLI run of a keyed profile would split from its gateway sessions); a
        routed multiplexed profile keys its own home; persistent Docker on a
        named-profile process reuses ``profile:<name>`` (same sandbox as that

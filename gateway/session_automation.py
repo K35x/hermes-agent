@@ -501,7 +501,7 @@ def wake_route_envelope(authority, entry, requester_user_id=None):
     prefer_human = requester is not None
     envelope = committed_route_envelope(authority, entry, human_only=prefer_human, user_id=requester)
     if envelope is not None:
-        # The conversation's own latest envelope, as before: a route-owned wake (/loop, Kanban, cron)
+        # The conversation's own latest envelope, as before: a route-owned wake (/loop, cron)
         # names no requester and keeps borrowing it tick after tick, its own automation one included.
         return envelope
     if shared and requester is None:

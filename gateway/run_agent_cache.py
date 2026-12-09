@@ -738,7 +738,7 @@ class GatewayAgentCacheMixin:
         """Session-context prompt pinned per session: key hit → pinned bytes reused VERBATIM (immune
         to renderer nondeterminism); key miss → re-render and re-pin (rename, topic edit, /sethome).
 
-        ``internal`` events (kanban wakes, delegation completions, watch notifications) carry a
+        ``internal`` events (delegation completions, watch notifications) carry a
         source rebuilt from the persisted origin, without chat_name/user_name/message_id. Rendering
         from it re-keyed the pin, and the next human turn re-keyed it back (A→B→A), rewriting
         already-sent system bytes each time. An internal event is never a real metadata change, so

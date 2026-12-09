@@ -659,7 +659,7 @@ class AuthorityConnection:
         sessions = []
         for entry in await live_entries(self.authority, self.actor):
             row = entry.row
-            # The human picker feed (TUI switcher): kanban workers, `--source tool` integrations and
+            # The human picker feed (TUI switcher): `--source tool` integrations and
             # finite one-shot runs are not conversations, as on every other picker. Closed by its last
             # viewer and idle: main lists it as resumable (the stored feed), not as a live session.
             if row.get('source') in INTERNAL_LISTING_SOURCES or entry.closed or (
