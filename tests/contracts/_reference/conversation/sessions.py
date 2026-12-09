@@ -681,12 +681,6 @@ class InMemorySessionRepository(SessionTitlesConfigMixin, SessionDeleteMixin, Se
             row = parent
         return chain
 
-    def is_kanban_owned(self, session_id: SessionId) -> bool:
-        scope = self._backend.scope
-        table = self._table(scope)
-        rows = [table[sid] for sid in self._resume_lineage_ids(table, str(session_id)) if sid in table]
-        return any("kanban" in (row["source"], row.get("created_source")) for row in rows)
-
     def declared_scope_identity(self, session_id: SessionId) -> DeclaredScopeIdentity:
         scope = self._backend.scope
         row = self._table(scope).get(session_id)

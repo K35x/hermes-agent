@@ -37,12 +37,12 @@ def test_bootstrap_frame_carries_the_admitted_author(tmp_path, monkeypatch):
 
 
 def test_worker_turn_passes_the_author_to_run_conversation():
-    from gateway.session_kanban import run_worker_turns
+    from agent.managed_worker import run_worker_turn
 
     seen = []
     agent = SimpleNamespace(run_conversation=lambda text, **kw: seen.append((text, kw)) or {'final_response': 'ok'})
     author = {'id': 'alice', 'name': 'alice', 'is_bot': True}
-    run_worker_turns(agent, {'policy': {'kanban_json': None}, 'text': 'hello', 'turn_author': author}, [])
-    run_worker_turns(agent, {'policy': {'kanban_json': None}, 'text': 'again', 'turn_author': None}, [])
+    run_worker_turn(agent, {'policy': {'request_json': '{}'}, 'text': 'hello', 'turn_author': author}, [])
+    run_worker_turn(agent, {'policy': {'request_json': '{}'}, 'text': 'again', 'turn_author': None}, [])
     assert seen == [('hello', {'conversation_history': [], 'turn_author': author}),
                     ('again', {'conversation_history': []})]

@@ -38,9 +38,6 @@ __all__ = [
     "RECENT_BROWSE_CANDIDATE_CAP",
     "RECENT_BROWSE_LINEAGE_CAP",
     "RECOVERABLE_END_REASONS",
-    "RETAG_GATE_PREFIX",
-    "RETAG_SOURCE_FROM",
-    "RETAG_SOURCE_TO",
     "RUNTIME_LOCK_KEY",
     "SESSION_ROW_COLUMNS",
     "SKILL_SCAFFOLD_PREFIX",
@@ -138,11 +135,6 @@ CANONICAL_BOT_CHAT_TITLE = "Bot Chat"
 
 #: The chat-id prefix of a locally created session.
 LOCAL_CHAT_PREFIX = "local-"
-
-#: State-meta key prefix of the once-per-root gate ``retag_worker_sessions`` records (prefix plus the normalized root).
-RETAG_GATE_PREFIX = "kanban_worker_source_retagged:"
-RETAG_SOURCE_FROM = "cli"
-RETAG_SOURCE_TO = "kanban"
 
 #: The ``model_config`` key ``set_runtime_lock`` writes and ``update_model`` drops.
 RUNTIME_LOCK_KEY = "browser_model_lock"
@@ -1085,10 +1077,6 @@ class SessionRepository(Protocol):
         """Copy ``model_config.cwd`` into the cwd of ``acp`` rows that lack one; returns how many."""
         ...
 
-    def retag_worker_sessions(self, workspaces_root: str) -> int:
-        """Retag ``cli`` rows at or under the root as ``kanban`` once per root (state-meta gate); returns how many."""
-        ...
-
     def touch_activity(
         self,
         session_id: SessionId,
@@ -1120,10 +1108,6 @@ class SessionRepository(Protocol):
 
     def resolve_id(self, id_or_prefix: str) -> Optional[SessionId]:
         """The exact id, else the one id the prefix matches."""
-        ...
-
-    def is_kanban_owned(self, session_id: SessionId) -> bool:
-        """Whether any row of the session's resume lineage has ``source`` or ``created_source`` ``kanban``."""
         ...
 
     def declared_scope_identity(self, session_id: SessionId) -> DeclaredScopeIdentity:

@@ -669,13 +669,6 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
         if resolved is None:
             return
         target_id, session_meta = resolved
-        # A Kanban worker transcript must not become this chat's write-capable continuation
-        # (#68779): the resumed conversation would be a writer the Kanban board cannot
-        # observe, and unblocking the card could dispatch a competing worker. Keep the
-        # CURRENT session instead of switching.
-        from hermes_cli.kanban_resume_guard import kanban_resume_refusal
-        if (kanban_refusal := kanban_resume_refusal(self._session_db, target_id)):
-            return _cp(f"  {kanban_refusal}")
         # One session.resume, before anything changes: it subscribes the target and names its receipt
         # owner; a target the gateway refuses this viewer stops the switch, so the current session is
         # neither ended nor swapped for one whose next prompt would be refused.
@@ -858,7 +851,7 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
         else:
             print(f"  {_t('worktree.nothing_to_reclaim')}")
         kept = [r for r in tree_records
-                if r.verdict == "keep" and "kanban" not in r.reason and "in use" not in r.reason]
+                if r.verdict == "keep" and "in use" not in r.reason]
         if kept:
             _pr(f"  {_t('worktree.preserved', count=len(kept))}",
                 *(f"    {record.name}: {record.reason}" for record in kept))
@@ -1030,7 +1023,7 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
         from hermes_cli.cli_cron_lines import cron_command_lines
         _pr(*cron_command_lines(_command_arg(cmd)))
 
-    # ---- delegating handlers: /suggestions, /blueprint, /curator, /kanban, /skills, /memory --
+    # ---- delegating handlers: /suggestions, /blueprint, /curator, /skills, /memory --
     def _handle_suggestions_command(self, cmd: str):
         """Handle /suggestions — review/accept/dismiss suggested automations via the shared handler.
         CLI origin is the local platform so an accepted job's "origin" delivery resolves to a home channel."""
@@ -1071,19 +1064,6 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
             pass  # argparse exits on --help/errors; don't kill the interactive session
         except Exception as exc:
             print(_t("curator.failed", error=exc))
-
-    def _handle_kanban_command(self, cmd: str):
-        """Handle /kanban — strip the leading ``/kanban`` and hand the rest to ``kanban.run_slash``."""
-        from hermes_cli.kanban import run_slash
-        rest = cmd.strip().lstrip("/")
-        if rest.startswith("kanban"):
-            rest = rest[len("kanban"):].lstrip()
-        try:
-            output = run_slash(rest)
-        except Exception as exc:  # pragma: no cover - defensive
-            output = _t("kanban.failed", error=exc)
-        if output:
-            print(output)
 
     def _handle_skills_command(self, cmd: str):
         """Handle /skills slash command — delegates to hermes_cli.skills_hub, after intercepting the

@@ -801,8 +801,7 @@ when nothing was started.
   none), plus the core tools the user grants this plugin by name in
   `plugins.entries.<plugin id>.fork_tools` (below). Every other tool is outside it: another plugin's tools, every
   MCP tool, and every core tool not marked fork-safe, including
-  `delegate_task`, `message_agent`, `cronjob_manage` and the Kanban
-  tools. A name Hermes dispatches before the tool registry is outside
+  `delegate_task`, `message_agent` and `cronjob_manage`. A name Hermes dispatches before the tool registry is outside
   it even when the plugin registered it, because the call would never
   reach the plugin's handler: an agent-level tool, a legacy alias, the
   Tool Search bridge, any `connectors__<connector>__<tool>` name, and

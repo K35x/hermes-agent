@@ -54,7 +54,7 @@ async def test_new_moves_a_queued_wake_to_the_fresh_session(monkeypatch, settles
     await adapter.handle_message(MessageEvent(text='A', source=source, message_id='A'))
     await asyncio.wait_for(running.wait(), 10)
     old = runner.session_store.peek_session_id(key)
-    assert await admit_route_wake(runner, adapter, source, 'WAKE', 'kanban-wake')
+    assert await admit_route_wake(runner, adapter, source, 'WAKE', 'loop-tick')
     if settles_mid_reset:
         # The old turn settles after the rotation, before the wake moves: its drain wakes up there.
         live = authority.sessions[authority.logical_owner(old)]

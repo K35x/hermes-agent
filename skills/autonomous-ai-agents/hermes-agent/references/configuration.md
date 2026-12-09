@@ -52,7 +52,6 @@ Full enumeration: `TOOLSETS` dict in `tools/toolsets.py` (`_HERMES_CORE_TOOLS` i
 | `cronjob` | Scheduled task management |
 | `clarify` | Ask user clarifying questions |
 | `todo` | In-session task planning |
-| `kanban` | Multi-agent work-queue tools (gated to workers) |
 | `debugging` | Extra introspection tools (off by default) |
 | `safe` | Minimal low-risk toolset for locked-down sessions |
 | `discord`, `discord_admin` | Service integrations (gated on their credentials). `homeassistant` (`ha_*` tools), `spotify` (`spotify_*` tools), `yuanbao` (`yb_*` tools) and `feishu_doc` / `feishu_drive` (`feishu_*` tools) are not built in: they come from the `homeassistant` / `spotify` / `yuanbao` / `feishu` catalog plugins (`hermes plugins install <name>`) |

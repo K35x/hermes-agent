@@ -222,51 +222,6 @@ gateway:
   insights:
     invalid_days: "Luach --days neamhbhailí: {value}"
     error: "Earráid agus léargais á gcruthú: {error}"
-  kanban:
-    error_prefix: "⚠ earráid kanban: {error}"
-    subscribed_suffix: "(síntiúsaithe — cuirfear in iúl duit nuair a chríochnóidh nó a stopfaidh {task_id})"
-    truncated_suffix: "… (giorraithe; úsáid `hermes kanban …` i do theirminéal le haghaidh aschur iomláin)"
-    no_output: "(gan aschur)"
-    wake:
-      completed: "completed"
-      gave_up: "gave up (retries exhausted)"
-      crashed: "crashed (worker exited); dispatcher will retry"
-      timed_out: "timed out; dispatcher will retry"
-      blocked: "blocked; needs attention"
-      review_requested: "handed off for review; the implementation is done"
-      changes_requested: "review requested changes (BLOCK); implementation is not approved"
-      block_loop_detected: "routed to triage after repeated blocks; orchestration attention needed"
-      status_default: "status changed"
-      status_joiner: ", "
-      message: "[kanban] Task {task_id} {status}.\nTitle: {title}\nAssignee: @{assignee}\nBoard: {board}\n\nCheck the result or decide the next step."
-      handoff: "Result: {summary}"
-      review_detail: "Review feedback: {reason}\nInspect the existing card and its current review run; return work to the same implementation task. Do not treat this BLOCK as approval and do not create a duplicate task."
-      guidance: "This is an automatic task-status notification, not a request to decompose the task again. Inspect the current board before creating follow-up tasks; do not recreate tasks or graphs that already exist."
-    ping:
-      completed: "✔ {head} déanta — {title}{handoff}"
-      review_requested: "👀 {head} réidh le hathbhreithniú — {title}{handoff}"
-      changes_default_reason: "éilíonn aiseolas an athbhreithneora athruithe"
-      reviewer_suffix: " — athbhreithneoir @{reviewer}"
-      implementer_suffix: " → feidhmitheoir @{implementer}"
-      changes_requested: "🛑 {board_tag}Kanban {task_id} d'iarr an t-athbhreithniú athruithe/BLOCK: {reason}{provenance}"
-      triage: "🛑 {head} seolta chun TRIAGE — {why}{recurrences}{reason}"
-      triage_decision: "teastaíonn cinneadh daonna"
-      triage_attention: "le haird an chomhordaithe"
-      triage_recurrences: " (blocáilte {value}x ar an gcúis chéanna)"
-      reason_suffix: ": {value}"
-      failed_n_times: "theip air {count} uair as a chéile"
-      kept_failing: "lean sé ag teip"
-      last_error: " (is déanaí: {value})"
-      gave_up: "⛔ Tá {head} blocáilte anois: {count}{last}. Réitigh an chúis, ansin `hermes kanban unblock {task_id}` (nó `hermes kanban reassign {task_id}`). Logaí: `hermes kanban log {task_id}`."
-      limit_minutes: "a theorainn {minutes} nóiméad"
-      limit_generic: "a theorainn ama"
-      timed_out: "⏱ Rith {head} thar {span} agus stopadh é; bainfear triail eile as go huathoibríoch."
-      blocked: "⏸ {head} blocáilte{reason}"
-      crashed: "✖ {head} — stop a oibrí go tobann; bainfear triail eile as go huathoibríoch."
-      status: "🔄 {head} → {status}"
-      board_tag: "[{board}] "
-      assignee_tag: "@{assignee} "
-      head: "{board_tag}{assignee_tag}Kanban {task_id}"
   personality:
     none_configured: "Níl aon phearsantachtaí cumraithe in `{path}/config.yaml`"
     header: "🎭 **Pearsantachtaí ar fáil**\n"
@@ -792,7 +747,7 @@ gateway:
     not_paused: "Ní raibh Hermes ar sos."
     reason_suffix: " (cúis: {reason})"
     already_paused: "⏸️ Tá Hermes ar sos cheana féin{suffix}. Úsáid `/pause off` chun atosú."
-    paused: "⏸️ Ar sos{suffix}. Tá obair nua cron/kanban/gateway ar fionraí; críochnaíonn obair atá ar siúl mar is gnách. Úsáid `/pause off` chun atosú."
+    paused: "⏸️ Ar sos{suffix}. Tá obair nua cron/gateway ar fionraí; críochnaíonn obair atá ar siúl mar is gnách. Úsáid `/pause off` chun atosú."
   queue:
     usage: "Úsáid: /queue <leid>"
     queued: "Curtha i scuaine don chéad seal eile."
@@ -835,7 +790,7 @@ gateway:
     ack_generate: "Ag giniúint AGENTS.md ó scanadh tionscadail…"
   moa:
     prepare_failed: "Theip ar sheal MoA a ullmhú."
-    managed_session: "Níl /moa ar fáil sa seisiún seo: ritheann seisiúin mhód sábháilte, gan chumraíocht, kanban agus oibrí bainistithe gach seal ar a samhail féin. Seol an leid gan /moa."
+    managed_session: "Níl /moa ar fáil sa seisiún seo: ritheann seisiúin mhód sábháilte, gan chumraíocht agus oibrí bainistithe gach seal ar a samhail féin. Seol an leid gan /moa."
   quick_command:
     no_output: "Níor chuir an t-ordú aon aschur ar ais."
     timed_out: "Chuaigh an mear-ordú thar am (30s)."
@@ -1656,8 +1611,6 @@ slash:
     description: "Socraigh uathoibriú ó theimpléad gormchló"
   curator:
     description: "Cothabháil scileanna sa chúlra (status, run, pin, archive, list-archived)"
-  kanban:
-    description: "Clár comhoibrithe ilphróifíle (tascanna, naisc, tráchtanna)"
   reload:
     description: "Athluchtaigh .env, freastalaithe MCP (mcp) nó scileanna (skills)"
   browser:
@@ -2038,7 +1991,6 @@ cli:
     tip_reset_new_session: "Leid: tosaíonn `/reset` seisiún nua láithreach."
   single_query:
     query_label: "Iarratas:"
-    kanban_run_reclaimed: "kanban: athghabhadh rith an oibrí seo roimh dó tosú; ag scor"
   shared:
     cancel: "Cealaigh"
     back: "← Siar"
@@ -2466,7 +2418,6 @@ cli:
     session_not_found: "Seisiún gan a aimsiú: {session_id}"
     compressed_into: "Dlúthaíodh an seisiún {session_id} isteach i {descendant}; ag atosú an tsleachta le do thraschríbhinn."
     cannot_resume: "Ní féidir an seisiún a atosú: {error}"
-    kanban_owned: "⛔ Is tras-scríbhinn oibrithe Kanban é an seisiún {session_id}. Athfhachtóirí a chur ar bun anseo a dhéanfadh scríbhneoir nach féidir le clár Kanban a fheiceáil ná a mhaorú — ina áit sin, bain triail arís ar an gcárta ar an gclár nó díbhlocáil é, ionas go mbeidh an cláróir ina thine ar an rith chugainn."
     cannot_resume_prefix: "Ní féidir an seisiún a atosú:"
     resumed_session: "↻ Seisiún atosaithe"
     counts_one: "({count} teachtaireacht úsáideora, {total} teachtaireacht san iomlán)"
@@ -2978,8 +2929,6 @@ cli:
       failed: "Theip ar an ordú gormchló cron: {error}"
     curator:
       failed: "(._.) coimeádaí: {error}"
-    kanban:
-      failed: "(._.) earráid kanban: {error}"
     memory:
       unknown_subcommand: "Fo-ordú /memory anaithnid. Úsáid: pending, approve <id>, reject <id>, approval <on|off>."
     learn:
@@ -3848,7 +3797,6 @@ tips:
   t292: "Cumasaíonn /topic i DManna Telegram mód topaicí il-seisiúin faoi bhainistíocht an úsáideora — aischuireann /topic <id> seanseisiúin inlíne."
   t293: "Ritheann /approve session|always ordú contúirteach atá ag fanacht le do scóip iontaoibhe roghnaithe; diúltaíonn /deny dó."
   t294: "Atosaíonn /restart an gateway go caoin tar éis rití gníomhacha a dhraenáil, ansin cuireann sé scairt ar an iarrthóir nuair a bhíonn sé ar ais."
-  t295: "Athraíonn /kanban boards switch <slug> an clár Kanban il-tionscadail gníomhach ó laistigh den chomhrá."
   t296: "Athlódálann /reload ~/.hermes/.env isteach sa seisiún atá ag rith — glac le heochracha API nua gan atosú."
   t297: "Ritheann cronjob le no_agent=True script de réir sceidil agus seolann a stdout go díreach — gan comharthaí, gan LLM."
   t298: "Ciallaíonn stdout folamh ó script cron tic ciúin — ní sheachadtar aon rud, foirfe do mhadraí faire tairsí."

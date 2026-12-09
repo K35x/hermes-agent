@@ -9,7 +9,6 @@ the entire value of these tests is exercising actual git verdicts):
 - unique unpushed commits          → keep
 - patch-equivalent commits (rebase/squash-merge leak) → reap
 - live-locked tree                 → keep
-- kanban t_<hex> tree              → keep (owned by kanban gc)
 - branch GC: merged branch deleted, unique-commit branch kept,
   checked-out branch kept, protected names kept
 - reclaim operates ONLY on the frozen audit list (concurrent-session trap)
@@ -191,14 +190,6 @@ class TestAuditVerdicts:
         record = _verdict(records, "hermes-live")
         assert record.verdict == "keep"
         assert "in use" in record.reason
-
-    def test_kanban_tree_untouched(self, repo):
-        _add_worktree(repo, "t_deadbeef", branch="kanban/t_deadbeef")
-        records = worktree_gc.audit_worktrees(str(repo), with_sizes=False)
-        record = _verdict(records, "t_deadbeef")
-        assert record.verdict == "keep"
-        assert "kanban" in record.reason
-
 
 class TestReclaim:
     def test_reap_removes_tree_and_branch(self, repo):

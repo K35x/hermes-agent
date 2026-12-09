@@ -8,7 +8,7 @@ description: "Spawn isolated child agents for parallel workstreams with delegate
 
 The `delegate_task` tool spawns child AIAgent instances with isolated context, inherited tool access, and their own terminal sessions. Each child gets a fresh conversation and works independently — only its final summary enters the parent's context.
 
-Top-level model calls run in the background wherever the session can receive a later message. Hermes returns a handle immediately so the conversation can continue, then posts the result back as a new message. One-shot runs, cron jobs, Kanban workers, stateless API requests and [inline gateway chats](#messaging-chats-without-interim-messages) wait for their children inside the call, as does a call made while the background pool is full. An orchestrator subagent waits for its own workers so it can synthesize their results before returning.
+Top-level model calls run in the background wherever the session can receive a later message. Hermes returns a handle immediately so the conversation can continue, then posts the result back as a new message. One-shot runs, cron jobs, stateless API requests and [inline gateway chats](#messaging-chats-without-interim-messages) wait for their children inside the call, as does a call made while the background pool is full. An orchestrator subagent waits for its own workers so it can synthesize their results before returning.
 
 ## Completion delivery
 
@@ -300,7 +300,7 @@ delegation:
 
 Resolution order: `delegation.base_url` (direct endpoint) takes precedence unless `delegation.provider` is a native-SDK provider (`bedrock`, `vertex`, `google`, `google-genai`), then `delegation.provider` (full credential bundle resolved via the runtime provider system), and when neither is set children inherit the parent's provider and credentials; `delegation.model` applies in all cases, and when it is empty children inherit the parent's model, except that a `delegation.provider` with its own default model supplies that one. Setting `delegation.provider` alongside `delegation.base_url` keeps the explicit endpoint but carries that provider's request overrides into the child. An explicit `delegation.request_overrides` dict is honored on every branch and merges over those runtime-derived values (see [Configuration](#configuration) below).
 
-Note that the pin is global: with the default strategy `delegate_task` has no per-task model parameter, so every child in a batch runs on the configured delegation model. For quality-sensitive subtasks that need a stronger model, either leave `delegation.model` unset for that session, use a delegation strategy plugin (below), or hand the task to the [kanban board](kanban.md#per-task-model-override), which does support a per-task model override.
+Note that the pin is global: with the default strategy `delegate_task` has no per-task model parameter, so every child in a batch runs on the configured delegation model. For quality-sensitive subtasks that need a stronger model, either leave `delegation.model` unset for that session, use a delegation strategy plugin (below).
 
 ### Delegation strategies (`delegation.backend`)
 

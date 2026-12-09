@@ -168,9 +168,6 @@ def test_only_operator_workspaces_and_listed_directories_are_trusted(tmp_path, m
         assert shell_linted(sibling) == 0
     finally:
         clear_session_vars(tokens)
-    monkeypatch.setenv("HERMES_KANBAN_TASK", "t_1")
-    assert shell_linted(sibling) == 0
-    monkeypatch.delenv("HERMES_KANBAN_TASK")
     # ...and never $HOME: a dotfiles repo there would trust every directory below it.
     monkeypatch.setenv("HOME", str(sibling))
     monkeypatch.setenv("USERPROFILE", str(sibling))

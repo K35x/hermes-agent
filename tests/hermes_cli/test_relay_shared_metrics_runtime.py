@@ -3008,7 +3008,7 @@ def _cli_turn(session_id: str, parent_session_id: str = "") -> None:
 
 def test_finite_cli_runs_report_their_own_entrypoint(direct_runtime, tmp_path, monkeypatch):
     """`hermes -z` / `chat -q` / `-Q` runs (HERMES_SINGLE_QUERY_SESSION) report `one_shot`, a
-    dispatcher-spawned one (kanban worker, A2A forward) `background`; the REPL stays `interactive`,
+    dispatcher-spawned one (an A2A forward) `background`; the REPL stays `interactive`,
     and a delegated child or a non-CLI surface keeps its own entrypoint inside a finite run."""
     monkeypatch.delenv("HERMES_SINGLE_QUERY_SESSION", raising=False)
     monkeypatch.delenv("HERMES_SESSION_SOURCE", raising=False)
@@ -3017,9 +3017,9 @@ def test_finite_cli_runs_report_their_own_entrypoint(direct_runtime, tmp_path, m
     _cli_turn("oneshot")
     _cli_turn("child", parent_session_id="oneshot")
     _finish_desktop_task("desktop", "desktop-t")
-    monkeypatch.setenv("HERMES_SESSION_SOURCE", "kanban")
-    _cli_turn("kanban")
-    for session_id in ("repl", "oneshot", "child", "desktop", "kanban"):
+    monkeypatch.setenv("HERMES_SESSION_SOURCE", "a2a")
+    _cli_turn("a2a")
+    for session_id in ("repl", "oneshot", "child", "desktop", "a2a"):
         lifecycle.finalize_session(session_id=session_id)
     _join_export_workers()
 

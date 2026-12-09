@@ -5,7 +5,7 @@ metadata, full message history, and model configuration across CLI and gateway
 sessions. This replaces the earlier per-session JSONL file approach.
 
 The profile's gateway is the **only writer of canonical sessions**: `hermes chat`,
-the TUI, Desktop (local), the API server, ACP, cron, Bot Chat and Kanban workers are
+the TUI, Desktop (local), the API server, ACP, cron and Bot Chat are
 clients that admit input to its session authority over `/api/ws` (see
 [Gateway local sessions](./gateway-local-sessions.md)). Out-of-process managed
 workers write through that owner (`RuntimeSessionStore` RPC), never by opening
@@ -135,7 +135,7 @@ ownership for a redelivered event.
 ├── delivery_obligations  — Gateway outbox (owed replies); created lazily by gateway/delivery_ledger.py
 ├── runtime_epoch         — Session authority's owner epoch + instance id (one row)
 ├── session_admissions    — Durable per-session input FIFO (queued → started → terminal; unknown on owner loss)
-├── worker_executions     — Managed worker/child/cron/kanban executions bound to a session and epoch
+├── worker_executions     — Managed worker/child/cron executions bound to a session and epoch
 ├── worker_receipts       — Ordered, digest-checked results a managed worker reported
 └── schema_version        — Single-row table tracking migration state
 ```
@@ -243,7 +243,7 @@ before the column fall back to the newest assistant row's timestamp (`assumed`, 
 store the platform sender id, and `desktop` / dashboard sessions opened through
 an authenticated `hermes serve` (OAuth or the basic username/password provider)
 store the login as `<provider>:<user id>` (for example `basic:alice`). Sessions
-with nobody behind them — anonymous loopback use, `subagent`, `cron`, `kanban`
+with nobody behind them — anonymous loopback use, `subagent`, `cron`
 — keep it empty. The value is set when the row is created and never inferred
 later.
 

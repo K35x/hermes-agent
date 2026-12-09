@@ -2169,7 +2169,7 @@ export interface ProfileSessionPreview {
   message_count?: number
   live_message_count?: number | null
 }
-/** Newest kanban/tool worker row, so rosters can show a profile as working. */
+/** Newest tool worker row, so rosters can show a profile as working. */
 export interface ProfileWorkerSession {
   id: string
   source?: string
@@ -2596,7 +2596,6 @@ export interface ProjectInfo {
   description?: string | null
   icon?: string | null
   color?: string | null
-  board_slug?: string | null
   primary_path?: string | null
   archived?: boolean
   created_at: number
@@ -2627,7 +2626,6 @@ export interface ProjectsCreateParams {
   description?: string | null
   icon?: string | null
   color?: string | null
-  board_slug?: string | null
   use?: boolean
 }
 export interface OptionalProjectResult {
@@ -2641,7 +2639,6 @@ export interface ProjectsUpdateParams {
   description?: string | null
   icon?: string | null
   color?: string | null
-  board_slug?: string | null
 }
 export interface ProjectsAddFolderParams {
   profile?: string | null
@@ -2758,13 +2755,12 @@ export interface ProjectTreeRepo {
   groups?: ProjectTreeLane[]
   sessionCount?: number
 }
-/** One branch / worktree / kanban lane inside a repo; ``sessions`` is empty unless hydrated. */
+/** One branch or worktree lane inside a repo; ``sessions`` is empty unless hydrated. */
 export interface ProjectTreeLane {
   id: string
   label: string
   path?: string | null
   isMain?: boolean
-  isKanban?: boolean
   isGit?: boolean
   sessions?: ProjectTreeSession[]
 }
@@ -5205,17 +5201,6 @@ export interface InboxReadResult {
   session_id: string
   unread: boolean
 }
-export interface KanbanRunParams {
-  board: string
-  task_id: string
-  run_id: number
-  claim_lock: string
-  db?: string | null
-}
-export interface KanbanRunResult {
-  session_id: string
-  receipt: AdmissionStatus
-}
 export interface A2aForwardParams {
   agent: string
   tenant: string
@@ -6885,7 +6870,7 @@ export interface RpcMethods {
   'session.history': { params: SessionHistoryParams; result: SessionHistoryResult }
   /** Stop the running turn (and streaming TTS); retires the crash-recovery marker. */
   'session.interrupt': { params: SessionInterruptParams; result: SessionInterruptResult }
-  /** Human-facing stored sessions, most recent first (sub-agent / kanban sources denied). */
+  /** Human-facing stored sessions, most recent first (sub-agent sources denied). */
   'session.list': { params: SessionListParams; result: SessionListResult }
   /** Most recent human-facing session; errors fold into a null session_id. */
   'session.most_recent': { params: SessionMostRecentParams; result: SessionMostRecentResult }
@@ -7332,8 +7317,6 @@ export interface CanonicalRpcMethods {
   'inbox.list': { params: InboxListParams; result: InboxListResult }
   /** Mark one Inbox item read (or unread): the session's shared last_read_at watermark. */
   'inbox.read': { params: InboxReadParams; result: InboxReadResult }
-  /** Native-owner only: admit the dispatcher's current claim on a kanban task. */
-  'kanban.run': { params: KanbanRunParams; result: KanbanRunResult }
   'profiles.list': { params: CanonicalProfilesParams; result: CanonicalProfilesResult }
   /** Retire a queued admission; a started one is interrupted in the same call. */
   'prompt.cancel': { params: PromptCancelParams; result: AdmissionStatus }
@@ -7412,7 +7395,6 @@ export const CANONICAL_RPC_METHODS = [
   'image.attach_bytes',
   'inbox.list',
   'inbox.read',
-  'kanban.run',
   'profiles.list',
   'prompt.cancel',
   'prompt.receipt',

@@ -142,23 +142,6 @@ def test_owns_session_reads_the_owner_stamp(backend, scope_a):
     assert store_a.sessions.owns_session(SessionId("own-missing")) is False
 
 
-def test_is_kanban_owned_reads_the_resume_lineage(backend, scope_a):
-    store_a = backend.open(scope_a)
-    _chain(backend, scope_a, "kb-root", "kb-tip", source="kanban")
-    store_a.sessions.create(_new("kb-branch", parent_session_id=SessionId("kb-root"), lineage_kind=SessionLineageKind.BRANCH))
-    store_a.sessions.create(_new("kb-plain"))
-    store_a.sessions.create(_new("kb-retag", cwd="/ws/kb/task"))
-    store_a.sessions.retag_worker_sessions("/ws/kb")
-    # CONTRACT: a kanban row anywhere on the resume lineage (the session and its compression ancestors) owns it.
-    assert store_a.sessions.is_kanban_owned(SessionId("kb-root")) is True
-    assert store_a.sessions.is_kanban_owned(SessionId("kb-tip")) is True
-    assert store_a.sessions.is_kanban_owned(SessionId("kb-retag")) is True
-    # CONTRACT: a fork child stands alone; a plain row and a missing row are not kanban-owned.
-    assert store_a.sessions.is_kanban_owned(SessionId("kb-branch")) is False
-    assert store_a.sessions.is_kanban_owned(SessionId("kb-plain")) is False
-    assert store_a.sessions.is_kanban_owned(SessionId("kb-missing")) is False
-
-
 def test_declared_scope_identity_names_fork_children(backend, scope_a):
     store_a = backend.open(scope_a)
     _chain(backend, scope_a, "ds-root", "ds-continuation", source=" telegram ")

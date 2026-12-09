@@ -222,51 +222,6 @@ gateway:
   insights:
     invalid_days: "无效的 --days 值：{value}"
     error: "生成洞察时出错：{error}"
-  kanban:
-    error_prefix: "⚠ kanban 错误：{error}"
-    subscribed_suffix: "（已订阅 — 当 {task_id} 完成或被阻塞时将通知您）"
-    truncated_suffix: "…（已截断；如需完整输出请在终端运行 `hermes kanban …`）"
-    no_output: "（无输出）"
-    wake:
-      completed: "已完成"
-      gave_up: "已放弃（重试次数耗尽）"
-      crashed: "崩溃（worker 异常退出），dispatcher 将重试"
-      timed_out: "超时，dispatcher 将重试"
-      blocked: "被阻塞，需要处理"
-      review_requested: "已交付评审；实现已完成"
-      changes_requested: "评审要求修改（BLOCK)，实现未获批准"
-      block_loop_detected: "反复阻塞后被转入待分诊，需要编排关注"
-      status_default: "状态变化"
-      status_joiner: "，"
-      message: "[kanban] 任务 {task_id} {status}。\n标题: {title}\n执行者: @{assignee}\n看板: {board}\n\n请检查结果或决定下一步动作。"
-      handoff: "结果：{summary}"
-      review_detail: "评审反馈: {reason}\n请检查现有卡片及其当前评审运行；将工作返回同一实现任务。不要把此 BLOCK 视为批准，也不要创建重复任务。"
-      guidance: "这是自动任务状态通知，不是再次分解任务的请求。创建后续任务前请先检查当前看板；不要重复创建已存在的任务或任务图。"
-    ping:
-      completed: "✔ {head} 已完成——{title}{handoff}"
-      review_requested: "👀 {head} 待审核——{title}{handoff}"
-      changes_default_reason: "审核反馈要求修改"
-      reviewer_suffix: " ——审核人 @{reviewer}"
-      implementer_suffix: " → 实施人 @{implementer}"
-      changes_requested: "🛑 {board_tag}看板 {task_id} 审核要求修改/阻塞：{reason}{provenance}"
-      triage: "🛑 {head} 已转入 TRIAGE——{why}{recurrences}{reason}"
-      triage_decision: "需要人工决策"
-      triage_attention: "需要编排方关注"
-      triage_recurrences: " （因同一原因已阻塞 {value} 次）"
-      reason_suffix: "：{value}"
-      failed_n_times: "已连续失败 {count} 次"
-      kept_failing: "持续失败"
-      last_error: " （最近一次：{value}）"
-      gave_up: "⛔ {head} 现已阻塞：{count}{last}。请修复原因后运行 `hermes kanban unblock {task_id}`（或 `hermes kanban reassign {task_id}`）。日志：`hermes kanban log {task_id}`。"
-      limit_minutes: "{minutes} 分钟的时限"
-      limit_generic: "时限"
-      timed_out: "⏱ {head} 超过{span}已被停止；将自动重试。"
-      blocked: "⏸ {head} 已阻塞{reason}"
-      crashed: "✖ {head}——其工作进程意外停止；将自动重试。"
-      status: "🔄 {head} → {status}"
-      board_tag: "[{board}] "
-      assignee_tag: "@{assignee} "
-      head: "{board_tag}{assignee_tag}看板 {task_id}"
   personality:
     none_configured: "`{path}/config.yaml` 中未配置人格设定"
     header: "🎭 **可用人格**\n"
@@ -835,7 +790,7 @@ gateway:
     ack_generate: "正在根据项目扫描生成 AGENTS.md…"
   moa:
     prepare_failed: "准备 MoA 回合失败。"
-    managed_session: "此会话无法使用 /moa：安全模式、无配置、kanban 和托管 worker 会话的每一轮都在自身模型上运行。请直接发送提示，不要加 /moa。"
+    managed_session: "此会话无法使用 /moa：安全模式、无配置、 和托管 worker 会话的每一轮都在自身模型上运行。请直接发送提示，不要加 /moa。"
   quick_command:
     no_output: "命令没有返回任何输出。"
     timed_out: "快捷命令超时（30 秒）。"
@@ -1656,8 +1611,6 @@ slash:
     description: "基于蓝图模板创建自动化"
   curator:
     description: "后台技能维护（status、run、pin、archive、list-archived）"
-  kanban:
-    description: "多配置档协作看板（任务、链接、评论）"
   reload:
     description: "重新加载 .env、MCP 服务器（mcp）或技能（skills）"
   browser:
@@ -2038,7 +1991,6 @@ cli:
     tip_reset_new_session: "提示：`/reset` 可立即开始新会话。"
   single_query:
     query_label: "查询："
-    kanban_run_reclaimed: "kanban：此工作进程的运行在启动前已被回收；正在退出"
   shared:
     cancel: "取消"
     back: "← 返回"
@@ -2466,7 +2418,6 @@ cli:
     session_not_found: "未找到会话：{session_id}"
     compressed_into: "会话 {session_id} 已被压缩进 {descendant}；将使用你的记录恢复后继会话。"
     cannot_resume: "无法恢复会话：{error}"
-    kanban_owned: "⛔ 会话 {session_id} 是 Kanban 工作线程的记录。在此恢复会创建一个 Kanban 看板无法观察或监督的写入者——请改为在看板上重试或解除卡片的阻塞，让调度器拥有下一次运行。"
     cannot_resume_prefix: "无法恢复会话："
     resumed_session: "↻ 已恢复会话"
     counts_one: "（{count} 条用户消息，共 {total} 条消息）"
@@ -2978,8 +2929,6 @@ cli:
       failed: "cron blueprint 命令失败：{error}"
     curator:
       failed: "(._.) curator：{error}"
-    kanban:
-      failed: "(._.) 看板错误：{error}"
     memory:
       unknown_subcommand: "未知的 /memory 子命令。可用：pending、approve <id>、reject <id>、approval <on|off>。"
     learn:
@@ -3848,7 +3797,6 @@ tips:
   t292: "在 Telegram 私聊中，/topic 启用用户自管理的多会话话题模式——/topic <id> 可原地恢复过去的会话。"
   t293: "/approve session|always 以你选择的信任范围运行待批准的危险命令；/deny 则拒绝它。"
   t294: "/restart 会先等待活跃运行结束，再平滑重启网关，恢复后通知请求者。"
-  t295: "/kanban boards switch <slug> 可在聊天中直接切换当前的多项目看板。"
   t296: "/reload 把 ~/.hermes/.env 重新加载到运行中的会话——无需重启即可使用新的 API 密钥。"
   t297: "设置 no_agent=True 的 cronjob 会按计划运行脚本并直接发送其 stdout——零 tokens，不经过 LLM。"
   t298: "定时任务脚本 stdout 为空表示静默运行——不发送任何内容，非常适合阈值监控。"

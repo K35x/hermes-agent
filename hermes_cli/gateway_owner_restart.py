@@ -1,7 +1,7 @@
 """A profile owner that is restarting: which refusals mean "ask the successor", and the wait for it.
 
-Shared by every client that must outlive an owner restart instead of failing on it: the Kanban
-worker (``kanban_worker_client``) and the classic CLI's session open (``cli_init_mixin``).
+Shared by every client that must outlive an owner restart instead of failing on it: a worker
+client and the classic CLI's session open (``cli_init_mixin``).
 """
 from __future__ import annotations
 

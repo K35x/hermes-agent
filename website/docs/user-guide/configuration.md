@@ -371,9 +371,8 @@ transient user scope (`systemd-run --user --scope --unit hermes-fg-<gateway-pid>
 An OOM, a memory-limit breach, or a `systemd-oomd` cgroup kill inside that command
 therefore stops the command's own cgroup instead of the gateway's — the messaging
 control plane keeps serving. This is the same isolation [cron
-workers](features/cron.md#restart-safe-workers-under-systemd) and
-[kanban workers](features/kanban.md#workers-and-systemd-cgroups) already get, and
-the same machinery `terminal(background=true)` uses.
+workers](features/cron.md#restart-safe-workers-under-systemd) already get, and the same
+machinery `terminal(background=true)` uses.
 
 Two consequences worth knowing:
 
@@ -446,7 +445,7 @@ Runs commands inside a Docker container with security hardening (all capabilitie
 
 Earlier builds gave each Desktop folder its own sandbox even with mounting off. Those directories (`*_ws_*` under `TERMINAL_SANDBOX_DIR/docker`, default `sandboxes/docker` in the profile's Hermes home) are kept but no longer used by the terminal or the file panel: copy anything you still need into the profile sandbox's `workspace` or `home`.
 
-In a named profile, its gateway chats, Desktop sessions, cron jobs and Kanban workers all use the profile's one sandbox (`profile_<name>-*` under `TERMINAL_SANDBOX_DIR/docker`). Earlier builds kept a gateway launched as that profile (`hermes -p <name> gateway`) and its cron and Kanban work in a separate `default` sandbox under the profile's home. That directory is kept but no longer used: copy anything you still need from it the same way.
+In a named profile, its gateway chats, Desktop sessions and cron jobs all use the profile's one sandbox (`profile_<name>-*` under `TERMINAL_SANDBOX_DIR/docker`). Earlier builds kept a gateway launched as that profile (`hermes -p <name> gateway`) and its cron work in a separate `default` sandbox under the profile's home. That directory is kept but no longer used: copy anything you still need from it the same way.
 
 Terminal, file, and `execute_code` calls use `docker exec` in the selected container. Installed packages, files in `/workspace`, and **background processes** carry over between calls and Hermes processes using that container. Closing a TUI session, running `/quit`, or starting a new `hermes` invocation does not itself remove it; the next process can reuse it through its labels. See **Container lifecycle** below for the exact teardown rules.
 
@@ -1442,7 +1441,7 @@ agent:
 
 `agent.max_turns` is **unlimited by default** — the turn cap caused more problems than it solved (silent mid-task truncation), so out of the box Hermes runs a conversation turn to completion. To impose a cap, set a positive integer. To be explicit about "no limit", any of these case-insensitive spellings work: `"none"`, `"null"`, `"unlimited"`, `"infinite"`, `"infinity"`, `"inf"`, `0`, `-1` (they resolve to a `sys.maxsize` sentinel so the loop never exits on a turn count).
 
-`agent.budget_warning_ratio` is off by default for ordinary and delegated conversations. When set to a value strictly between `0` and `1` alongside a finite `max_turns`, Hermes appends one model-visible checkpoint notice to the latest tool result after the threshold is reached. The notice rearms each conversation turn and uses each agent's own iteration budget. It only appends to a current tool-result tail, never an older turn, and does not add a synthetic user/system message or change the existing exhaustion grace call. Dispatcher-owned Kanban workers receive a completion checkpoint at 90% by default (an explicit ratio changes that threshold), while their tools are still available. The checkpoint asks for verified completion or a durable progress comment, not premature success.
+`agent.budget_warning_ratio` is off by default for ordinary and delegated conversations. When set to a value strictly between `0` and `1` alongside a finite `max_turns`, Hermes appends one model-visible checkpoint notice to the latest tool result after the threshold is reached. The notice rearms each conversation turn and uses each agent's own iteration budget. It only appends to a current tool-result tail, never an older turn, and does not add a synthetic user/system message or change the existing exhaustion grace call. The checkpoint asks for verified completion or a durable progress comment, not premature success.
 
 `agent.api_max_retries` controls how many times Hermes retries a provider API call on transient errors (rate limits, connection drops, 5xx) **before** fallback-provider switching engages. The default is `3` — four attempts total. If you have [fallback providers](./features/fallback-providers.md) configured and want to fail over faster, drop this to `0` so the first transient error on your primary immediately hands off to the fallback instead of churning retries against the flaky endpoint.
 
@@ -1605,7 +1604,7 @@ prompt_caching:
 
 `cache_ttl` selects the breakpoint TTL Hermes attaches for Claude via the native Anthropic API, OpenRouter, and Nous Portal. The two Anthropic tiers (`"5m"`, `"1h"`) are sent as-is; an off value (`"off"`, `false`, `none`) disables prompt caching; any other value falls back to `"5m"`. Providers with their own caps (e.g. Qwen Cloud, which maxes at 5 minutes) still clamp to what the upstream allows.
 
-The 1h tier writes at 2x the base input price (5m writes at 1.25x) and only pays off when your turns are more than five minutes apart — otherwise every tool result is written at the dearer rate for retention nobody uses. `"auto"` picks the tier per session from who paces it. A session a person types into (CLI, TUI, Desktop, Telegram/Discord/Slack and the other messaging platforms) starts on `5m`, and its idle keep-alives (below) run on the 5-minute cache too, so a pause they cover (about 17 minutes with 3 keep-alives) keeps the cheap tier. The chat moves to `1h` the first time its 5-minute cache expires, on the first message you send after that (also after the chat was compacted at the cache edge: the compacted prompt is written fresh either way). It then stays on `1h` for the rest of the session (also after a compaction or a gateway reloading the chat; `/new` starts on `5m` again). The tier never changes while the 5-minute cache is still warm, because a request asking for a different tier re-writes the whole prompt, and a chat that never pauses never pays the 1-hour premium. `/context` adds `Tier: 5m until the 5-minute cache first expires, then 1h.` Machine-paced sessions stay on `5m` (subagents, cron, `hermes -q` one-shots, webhooks, Kanban workers, the API server, the skill curator, tool-invoked and batch runs). `"auto"` is the default; set `"5m"` or `"1h"` to pin one tier for every session. The v54 config migration removes `cache_ttl: "5m"` only when it is still the line the old config template wrote (with its `# use "1h" for long sessions with pauses between turns` comment), so that config follows `"auto"`; any other `"5m"` is kept as your pin, and the migration prints a notice saying so (a config without `_config_version` is not migrated). Under `"auto"`, side agents (`/background`, `/btw`) and background reviews routed to a different model stay on `5m`. On an install where interactive sessions are parked and resumed through the day, `auto` cut the interactive cache-write bill by roughly 40% while leaving fan-out subagent spend untouched. Delegated subagents are always clamped to `5m`, whatever the setting.
+The 1h tier writes at 2x the base input price (5m writes at 1.25x) and only pays off when your turns are more than five minutes apart — otherwise every tool result is written at the dearer rate for retention nobody uses. `"auto"` picks the tier per session from who paces it. A session a person types into (CLI, TUI, Desktop, Telegram/Discord/Slack and the other messaging platforms) starts on `5m`, and its idle keep-alives (below) run on the 5-minute cache too, so a pause they cover (about 17 minutes with 3 keep-alives) keeps the cheap tier. The chat moves to `1h` the first time its 5-minute cache expires, on the first message you send after that (also after the chat was compacted at the cache edge: the compacted prompt is written fresh either way). It then stays on `1h` for the rest of the session (also after a compaction or a gateway reloading the chat; `/new` starts on `5m` again). The tier never changes while the 5-minute cache is still warm, because a request asking for a different tier re-writes the whole prompt, and a chat that never pauses never pays the 1-hour premium. `/context` adds `Tier: 5m until the 5-minute cache first expires, then 1h.` Machine-paced sessions stay on `5m` (subagents, cron, `hermes -q` one-shots, webhooks, the API server, the skill curator, tool-invoked and batch runs). `"auto"` is the default; set `"5m"` or `"1h"` to pin one tier for every session. The v54 config migration removes `cache_ttl: "5m"` only when it is still the line the old config template wrote (with its `# use "1h" for long sessions with pauses between turns` comment), so that config follows `"auto"`; any other `"5m"` is kept as your pin, and the migration prints a notice saying so (a config without `_config_version` is not migrated). Under `"auto"`, side agents (`/background`, `/btw`) and background reviews routed to a different model stay on `5m`. On an install where interactive sessions are parked and resumed through the day, `auto` cut the interactive cache-write bill by roughly 40% while leaving fan-out subagent spend untouched. Delegated subagents are always clamped to `5m`, whatever the setting.
 
 `prompt_caching.route_ttl_ceilings` caps the tier per provider, so a route that silently keeps less than it is asked for is neither asked for (nor billed for) the dearer tier. A provider's profile can ship a ceiling too; the config entry overrides it. A ceiling clamps what the cache clock believes too: a route capped at `5m` is warmed and expired on the 5-minute schedule even when the request asked for `1h`. Nous Portal ships `1h` (it keeps, and bills, Claude's 1-hour tier). On Nous Portal the model catalog decides which models get cache markers: every model priced with a cache-write rate (`input_cache_write` in `/v1/models`: Claude, Qwen 3.7, Gemini, GPT-6 and others) gets them, at the tier asked for, and a 1-hour write is billed at the catalog's own rate (Claude 2x input, Qwen 1.25x); a model without one caches automatically. A `custom` endpoint pointed at a known provider's host gets that provider's ceiling.
 
@@ -1668,8 +1667,6 @@ $ hermes model
 [ ] voice_chat           currently: auto / main model
 [ ] compression          currently: auto / main model
 [ ] approval             currently: auto / main model
-[ ] triage_specifier     currently: auto / main model
-[ ] kanban_decomposer    currently: auto / main model
 [ ] profile_describer    currently: auto / main model
 [ ] delegation           currently: auto / inherit main agent
 ```
@@ -1867,17 +1864,6 @@ auxiliary:
     timeout: 30
     # max_concurrency: 2       # Optional: cap simultaneous title-generation calls
 
-  # Kanban triage specifier — `hermes kanban specify <id>` (or the
-  # dashboard's ✨ Specify button on Triage-column cards) uses this
-  # slot to expand a one-liner into a concrete spec and promote the
-  # task to `todo`. Cheap fast models work well here; spec expansion
-  # is short and doesn't need reasoning depth.
-  triage_specifier:
-    provider: "auto"
-    model: ""
-    base_url: ""
-    api_key: ""
-    timeout: 120
 ```
 
 :::tip
@@ -2361,7 +2347,7 @@ Steers and hard stops are designed to catch **replays** — the same call, uncha
 
 - **Edit → re-run is never a loop.** Any successful mutating call (`write_file`, `patch`, a green `terminal`/`execute_code`, a browser action, a job/message/cron mutation) marks progress for every failing call still being counted. The next identical retry (re-running a red test after a fix, re-snapshotting after a click) starts a fresh streak instead of accumulating toward a block.
 - **Distinct red commands are diagnosis, not a loop.** For tools whose non-zero exit is ordinary output (`terminal`, `execute_code`, process pollers, `browser_exec`, `web_extract`) the `same_tool_failure` threshold only warns and never halts. Only an exact-args replay with no intervening change, or an identical-result streak, can stop them.
-- **A replayed successful action is warned, then bounded.** A state-changing call repeated with the same tool and arguments keeps succeeding even when it only duplicates its effect, and each result can differ (a new comment or resource id), so the identical-result checks never see it. This check compares results with their identifier fields (`*_id`, `url`, `*_at`, ...) left out, so a call whose result changes in anything else (a status poll whose progress moves) is observation and never counts. From the 3rd consecutive identical successful call a notice is appended telling the model the action is already done (gated by `agent.stall_guards`, like the identical-call notice). The call after `hard_stop_after.idempotent_no_progress` (default 5) such successes is not run (`repeated_successful_call_steer`): its result tells the model the action is already done and to take the next step or answer, and the turn continues. Observation is exempt: read-only tools (which have `idempotent_no_progress` instead) and live readers with no side effect (`read_terminal`, `read_window_below`, `vision_analyze`, `kanban_show`, `kanban_list`), failure-tolerant execution/navigation tools (`terminal`, `execute_code`, `process_manage`, `process`, `browser_navigate`, `web_extract`), pollers (`*_get_result`, `*_poll`), browser and desktop drivers (`browser_*`, `computer_use`: the same scroll or page script repeats while the page moves) and calls whose `action` only reads (`list`, `status`, `get`, `show`, `poll`, `wait`, ...). A failure, a different call, or a new turn restarts the count.
+- **A replayed successful action is warned, then bounded.** A state-changing call repeated with the same tool and arguments keeps succeeding even when it only duplicates its effect, and each result can differ (a new comment or resource id), so the identical-result checks never see it. This check compares results with their identifier fields (`*_id`, `url`, `*_at`, ...) left out, so a call whose result changes in anything else (a status poll whose progress moves) is observation and never counts. From the 3rd consecutive identical successful call a notice is appended telling the model the action is already done (gated by `agent.stall_guards`, like the identical-call notice). The call after `hard_stop_after.idempotent_no_progress` (default 5) such successes is not run (`repeated_successful_call_steer`): its result tells the model the action is already done and to take the next step or answer, and the turn continues. Observation is exempt: read-only tools (which have `idempotent_no_progress` instead) and live readers with no side effect (`read_terminal`, `read_window_below`, `vision_analyze`), failure-tolerant execution/navigation tools (`terminal`, `execute_code`, `process_manage`, `process`, `browser_navigate`, `web_extract`), pollers (`*_get_result`, `*_poll`), browser and desktop drivers (`browser_*`, `computer_use`: the same scroll or page script repeats while the page moves) and calls whose `action` only reads (`list`, `status`, `get`, `show`, `poll`, `wait`, ...). A failure, a different call, or a new turn restarts the count.
 - **Deferred-tool lookups count as read-only.** `tool_search` and `tool_describe` are covered by `idempotent_no_progress`, so a bridge query re-issued with an unchanged answer is warned from its 2nd repeat and steered (not run again) past the threshold, even when other searches run between the repeats.
 - **A steer keeps the turn going.** Each further identical attempt is refused again with a rising count, so the model sees how often it has ignored the steer.
 - **Identical failures never feed the halt.** `same_tool_failure` counts *distinct* argument sets that failed on one tool, so repeats of one failing call (rate-limited retries included: a `429`/throttled result skips the warning but is steered past `hard_stop_after.exact_failure` like any identical failure) and a model following the steer with new arguments never end the turn.
@@ -2713,7 +2699,7 @@ stt:
   cloud_trim_silence: true     # trim long pauses with ffmpeg before uploading to a cloud provider (default: true)
   cloud_trim_threshold_db: -40 # audio quieter than this counts as silence
   cloud_trim_keep_ms: 300      # how much of each pause survives the trim (keeps natural pacing)
-  # prompt: "Hermes, Teknium, Nous Research, kanban"   # Static vocabulary hint (see below)
+  # prompt: "Hermes, Teknium, Nous Research"   # Static vocabulary hint (see below)
   local:
     model: "base"              # tiny, base, small, medium, large-v3, turbo
     language: ""               # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
@@ -2802,7 +2788,7 @@ STT_OPENAI_BASE_URL=https://api.openai.com/v1
 ```yaml
 stt:
   provider: "local"
-  prompt: "Hermes, Teknium, Nous Research, kanban, Ollama"
+  prompt: "Hermes, Teknium, Nous Research, Ollama"
 ```
 
 **Composition.** The config value is the base. Plugins that register the [`pre_transcription`](./features/hooks.md#pre_transcription) hook mutate on top of it, last-writer-wins per field. Multiple plugins' hints compose deterministically: plugin discovery loads plugins in sorted order by plugin id, and each plugin's callbacks run in its own registration order, so the same set of plugins always produces the same final prompt. A hook returning an empty string for `prompt` clears the config prompt for that request. Hooks may also override `language` and `model`; `file_path` is read-only and any attempt to change it is logged and dropped. With no hook registered and no `stt.prompt` set, the outgoing request is identical to previous releases.
@@ -3244,7 +3230,7 @@ security:
       - "/etc/hermes/blocked-sites.txt"
 ```
 
-When enabled, any URL matching a blocked domain pattern is rejected before the web or browser tool executes. This applies to `web_extract`, browser navigation, `vision_analyze` and `video_analyze` URLs, and skills hub downloads. A `web_extract` redirect to a blocked host is caught after the provider has fetched it: the page is withheld from the agent, but the blocked host still saw the request. `web_search` takes a query rather than a URL and does not filter its result list. Other URL fetches (kanban URL attachments, cron URL monitors, gateway media downloads) only apply the private-address SSRF check, not this blocklist.
+When enabled, any URL matching a blocked domain pattern is rejected before the web or browser tool executes. This applies to `web_extract`, browser navigation, `vision_analyze` and `video_analyze` URLs, and skills hub downloads. A `web_extract` redirect to a blocked host is caught after the provider has fetched it: the page is withheld from the agent, but the blocked host still saw the request. `web_search` takes a query rather than a URL and does not filter its result list. Other URL fetches (cron URL monitors, gateway media downloads) only apply the private-address SSRF check, not this blocklist.
 
 Domain rules support:
 - Exact domains: `admin.example.com`

@@ -124,7 +124,7 @@ def test_removed_dirty_tree_restores_byte_for_byte_and_archiving_never_touches_t
     assert _git(["diff", "--cached"], wt) == staged
 
 
-def test_sweep_archives_idle_work_and_never_touches_live_kanban_or_young_trees(repo):
+def test_sweep_archives_idle_work_and_never_touches_live_or_young_trees(repo):
     """I1/I2/I3/I4 on one board through the real pruner entry point."""
     clean = _tree(repo, "lane-clean")
     dirty = _tree(repo, "lane-dirty", dirty=True)
@@ -132,7 +132,6 @@ def test_sweep_archives_idle_work_and_never_touches_live_kanban_or_young_trees(r
     live_cwd = _tree(repo, "lane-live-cwd", dirty=True)
     live_lock = _tree(repo, "hermes-live-lock", dirty=True)
     _git(["worktree", "lock", "--reason", f"hermes pid={os.getpid()}", str(live_lock)], repo)
-    kanban = _tree(repo, "t_0abc12", dirty=True)
     young = _tree(repo, "lane-young", dirty=True)
     unarchivable = _tree(repo, "lane-embedded", dirty=True)
     _git(["init", "-q", str(unarchivable / "inner")], repo)
@@ -144,7 +143,7 @@ def test_sweep_archives_idle_work_and_never_touches_live_kanban_or_young_trees(r
     (deleted / "sub" / "y.py").write_text("y\n", encoding="utf-8")
     _git(["add", "sub"], deleted)
     _git(["commit", "-qm", "sub"], deleted)
-    for tree in (clean, dirty, unpushed, live_cwd, live_lock, kanban, unarchivable, deleted):
+    for tree in (clean, dirty, unpushed, live_cwd, live_lock, unarchivable, deleted):
         _idle(tree)
     _idle(subagent, hours=30)                   # past the 24h hermes-made tier, inside 72h
     (deleted / "sub" / "x.py").unlink()         # the newest work: a deletion in a subdir
@@ -163,7 +162,7 @@ def test_sweep_archives_idle_work_and_never_touches_live_kanban_or_young_trees(r
     assert archived == {"lane-dirty", "hermes-unpushed", "subagent-done"}
     assert (deleted / "sub" / "y.py").exists(), "a fresh deletion is activity: the tree is not idle"
     assert _git(["show", "refs/hermes/archive/lane-dirty:notes.md"], repo) == "uncommitted"
-    for kept in (live_cwd, live_lock, kanban, young, unarchivable):
+    for kept in (live_cwd, live_lock, young, unarchivable):
         assert kept.exists() and (kept / "notes.md").read_text(encoding="utf-8-sig") == "uncommitted\n", kept.name
 
 

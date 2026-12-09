@@ -968,16 +968,15 @@ def resumable_pins() -> dict:
 def _prune_candidates(worktrees_dir: Path, max_age_hours: int, now: float, pins: Optional[dict] = None) -> list:
     """Phase 1, stat-only age filter -> ``[(entry, mtime, force)]`` for trees past their soft cutoff.
 
-    Kanban trees (``t_<hex>``) belong to the kanban gc. Hermes-made trees age on *max_age_hours*,
-    deliberately named trees at 3x (``prune_tier_hours``); *force* marks the hard (3x) tier. A tree a
-    resumable subagent pins (*pins*, default ``resumable_pins()``) is never a candidate while the pin lasts.
+    Hermes-made trees age on *max_age_hours*, deliberately named trees at 3x (``prune_tier_hours``);
+    *force* marks the hard (3x) tier. A tree a resumable subagent pins (*pins*, default
+    ``resumable_pins()``) is never a candidate while the pin lasts.
     """
     from agent.subagents.resumable import pin_reason
-    kanban_re = re.compile(r"^t_[0-9a-f]+$")
     pins = resumable_pins() if pins is None else pins
     candidates: list = []
     for entry in sorted(worktrees_dir.iterdir()):
-        if not entry.is_dir() or kanban_re.match(entry.name):
+        if not entry.is_dir():
             continue
         if pins and (why := pin_reason(str(entry), pins)):
             logger.info("Keeping worktree %s: %s", entry.name, why)
@@ -1126,7 +1125,7 @@ def _prune_stale_worktrees(repo_root: str, max_age_hours: int = 24) -> None:
 
     Default (``worktrees.archive_dirty: true``): ``worktree_sweep.run_sweep`` — an idle dirty or
     unpushed tree past its tier is archived to ``refs/hermes/archive/<tree>`` and then removed;
-    live trees (lock owner or any process inside) and Kanban trees are never touched.
+    live trees (lock owner or any process inside) are never touched.
     ``archive_dirty: false`` (no size budget) runs the classic pass below: dirty trees are never
     removed; unpushed commits are never removed UNLESS patch-equivalent to upstream, the PR is
     MERGED on GitHub, or the head EXACTLY matches origin (tree reaped, branch kept). Live-locked

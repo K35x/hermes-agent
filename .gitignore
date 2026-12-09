@@ -193,7 +193,7 @@ docs/superpowers/*
 
 # Flat-install runtime state (checkout root == $HERMES_HOME, e.g. installs made
 # with HERMES_INSTALL_DIR=$HERMES_HOME or by older installers): every root-level
-# SQLite store (state.db, kanban.db, response_store.db, ...) with its
+# SQLite store (state.db, response_store.db, ...) with its
 # WAL/SHM/journal sidecars and every dot-suffixed `<db>.db.*` runtime artifact
 # (retired-WAL capture dirs, quarantine/repair/rebuild/maintenance/init/dispatch
 # lock files, the repair-attempts ledger, malformed-backup copies — a swept lock
@@ -247,7 +247,6 @@ docs/superpowers/*
 /sandboxes/*/
 /pending_messages/
 /plugin-data/
-/kanban/
 /config.yaml
 /auth.json
 /auth.lock

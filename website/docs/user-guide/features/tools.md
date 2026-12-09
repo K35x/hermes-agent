@@ -271,7 +271,7 @@ action on that process resets the count.
 
 This applies where a completion can reach the agent: the interactive CLI (including interactive
 `hermes chat -q`), the TUI and desktop app, and messaging chats. Non-interactive `hermes chat -q`,
-one-shot `hermes -z`, cron jobs, Kanban workers, stateless API requests and delegated subagents keep the
+one-shot `hermes -z`, cron jobs, stateless API requests and delegated subagents keep the
 previous behaviour because they cannot receive a later completion, as does any profile with
 `display.background_process_notifications: off` (completions never start an agent turn there). Checking
 a process whose completion goes to someone else (another session's process, or a subagent's process

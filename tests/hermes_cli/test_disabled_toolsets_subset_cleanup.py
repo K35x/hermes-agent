@@ -7,12 +7,12 @@ from hermes_cli.tools_config import _save_platform_tools, toolsets_partially_str
 from tools.toolsets import _get_platform_tools
 
 
-def test_blank_slate_list_excludes_search_but_keeps_kanban():
+def test_blank_slate_list_excludes_search_but_keeps_other_toolsets():
     config = {}
     _blank_slate_minimal_toolsets(config)
     disabled = config["agent"]["disabled_toolsets"]
     assert "search" not in disabled
-    assert "kanban" in disabled and "web" in disabled
+    assert "web" in disabled
     for kept in ("file", "terminal", "vision", "skills"):
         assert kept not in disabled
 

@@ -49,8 +49,7 @@ def clean_attachment_filename(name: object) -> str:
 # The producers ``MessageEvent.turn_origin`` can name: each one only Hermes itself runs.
 # "process_notification": a background process's completion, watch match or liveness tick.
 # "delegation_result": an async delegation's result re-entering its parent session.
-# "kanban_wake": a Kanban card's terminal event waking the session subscribed to it.
-TURN_ORIGINS = frozenset({"process_notification", "delegation_result", "kanban_wake"})
+TURN_ORIGINS = frozenset({"process_notification", "delegation_result"})
 
 
 class MessageType(Enum):

@@ -38,7 +38,6 @@ class ProjectInfo(Result):
     description: str | None = None
     icon: str | None = None
     color: str | None = None
-    board_slug: str | None = None
     primary_path: str | None = None
     archived: bool = False
     created_at: int
@@ -82,7 +81,6 @@ class ProjectsCreateParams(ProfileParams):
     description: str | None = None
     icon: str | None = None
     color: str | None = None
-    board_slug: str | None = None
     use: bool = False
 
 
@@ -97,7 +95,6 @@ class ProjectsUpdateParams(ProjectIdParams):
     description: str | None = None
     icon: str | None = None
     color: str | None = None
-    board_slug: str | None = None
 
 
 method("projects.update", params=ProjectsUpdateParams, result=ProjectResult,
@@ -241,13 +238,12 @@ class ProjectTreeSession(StoredSessionRow):
 
 
 class ProjectTreeLane(Result):
-    """One branch / worktree / kanban lane inside a repo; ``sessions`` is empty unless hydrated."""
+    """One branch or worktree lane inside a repo; ``sessions`` is empty unless hydrated."""
 
     id: str
     label: str
     path: str | None = None
     isMain: bool = False
-    isKanban: bool = False
     # True only when the placement saw git (probe or persisted repo root). The
     # path-only heuristic lane for a non-git folder is isMain but isGit=False,
     # so the renderer never offers `git switch` on it (#61362).

@@ -848,13 +848,11 @@ def refresh_profile_hooks(policy):
 def register_worker_hooks(policy):
     """Worker side of the same contract: tools run in the managed child, so its own plugin
     manager needs the session's shell hooks and outbound webhooks, registered from the frozen
-    config with the launch's consent (a Kanban attempt always consents), as the classic one-shot
-    CLI registered both at startup. Bypass sessions register nothing (the safe policy also
-    refuses inside both registrars)."""
+    config with the launch's consent, as the classic one-shot CLI registered both at startup.
+    Bypass sessions register nothing (the safe policy also refuses inside both registrars)."""
     if policy.ignore_user_config:
         return
-    kanban = json.loads(policy.kanban_json or 'null') or {}
-    accept = json.loads(policy.request_json).get('accept_hooks') is True or kanban.get('accept_hooks') is True
+    accept = json.loads(policy.request_json).get('accept_hooks') is True
     from agent.outbound_webhooks import register_from_config as register_outbound_webhooks
     from agent.shell_hooks import register_from_config
     config = policy.config()
@@ -1102,7 +1100,7 @@ def _check_stored_surface(policy) -> None:
     # The membership checks below hash these; a list or dict would raise TypeError unnamed.
     if not isinstance(policy.source, str) or not isinstance(policy.platform, str):
         raise _policy_refused('source', 'the stored source/platform is not a pair of names')
-    surfaces = {**SURFACES, 'cron': 'cron', 'kanban': 'cli', 'bot_room': 'bot_room'}
+    surfaces = {**SURFACES, 'cron': 'cron', 'bot_room': 'bot_room'}
     # A peer refresh relabels an interactive receipt's source to ``local`` and keeps its platform
     # (#148473): that pair restores; a ``local`` label on any other platform still refuses.
     source_ok = ((policy.source in surfaces and policy.platform == surfaces[policy.source])
@@ -1128,7 +1126,7 @@ def restore_policy(data):
         if not isinstance(policy.cwd, str) or not _stored_cwd_is_absolute(policy.cwd):
             raise _policy_refused('cwd', 'the stored working directory is missing or not absolute')
         # model=None/'' is what our own writers persist when the model cannot be resolved (session_local
-        # ``or None``, session_kanban's raw resolution); the launch path resolves an empty policy model
+        # ``or None``); the launch path resolves an empty policy model
         # from the profile's config (session_hosted_rpc falls back to _resolve_gateway_model; #35381
         # made the runtime recover it). Refusing it here stranded the session forever (#148540).
         if policy.model not in (None, '') and (not isinstance(policy.model, str) or not policy.model.strip()):

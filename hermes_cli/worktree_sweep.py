@@ -4,7 +4,7 @@ The classic pruner (``worktree_ops._prune_stale_worktree_trees``) never removes 
 unpushed tree at any age, so leftovers of finished lanes pile up forever. This sweep keeps its
 tiers and classifier, then removes an idle dirty/unpushed tree only after archiving its full
 working state to ``refs/hermes/archive/<tree>`` (``worktree_archive``); a failed archive keeps
-the tree. Never touched, at any age or budget: Kanban ``t_<hex>`` trees, trees whose ``hermes``
+the tree. Never touched, at any age or budget: trees whose ``hermes``
 lock owner still runs, trees any live process sits in (cwd or open file), and trees with file or
 ref activity younger than their tier, and trees holding anything an archive cannot carry
 (``worktree_retention.removal_blocker``: a submodule, an embedded repository, a per-worktree ref,
@@ -220,7 +220,7 @@ def _plan_survivor(repo_root: str, entry: Path, verdict: str, lock_state, settin
 def _apply_budget(decisions: list[Decision], max_total_gb: float, max_file_mb: float = 50) -> None:
     """Evict the oldest idle kept trees (archive first) until they fit *max_total_gb*.
 
-    Only idle past-tier trees count or move; live, young and kanban trees are invisible here.
+    Only idle past-tier trees count or move; live and young trees are invisible here.
     """
     from hermes_cli.worktree_archive import archive_preflight
     from hermes_cli.worktree_gc import _tree_size_mb
@@ -245,7 +245,7 @@ _DESTRUCTIVE = ("remove", "remove-keep-branch", "archive-remove")
 
 def plan_sweep(repo_root: str, max_age_hours: int = 24, settings: Optional[dict] = None,
                now: Optional[float] = None, older_than_days: Optional[float] = None) -> list[Decision]:
-    """Read-only decision for every tree under ``<repo>/.worktrees`` (kanban/young included).
+    """Read-only decision for every tree under ``<repo>/.worktrees`` (young included).
 
     *older_than_days* (``hermes worktree prune --older-than``) only restricts: a tree idle for
     less than that is never archived or removed, whatever its tier.
@@ -270,9 +270,8 @@ def plan_sweep(repo_root: str, max_age_hours: int = 24, settings: Optional[dict]
             age = (now - entry.stat().st_mtime) / 3600
         except OSError:
             continue
-        kanban = re.match(r"^t_[0-9a-f]+$", entry.name)
-        pinned = None if kanban else pin_reason(str(entry), pins)
-        action, reason = (("skip-kanban", "owned by kanban gc") if kanban else ("skip-resumable", pinned) if pinned
+        pinned = pin_reason(str(entry), pins)
+        action, reason = (("skip-resumable", pinned) if pinned
                           else ("skip-young", "younger than its age tier"))
         decisions.append(Decision(entry.name, str(entry), action, reason, round(age, 1)))
     verdicts = ops._classify_prune_candidates(repo_root, candidates) if candidates else []

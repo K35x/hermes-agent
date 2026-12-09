@@ -409,16 +409,6 @@ model:
 #   max_total_gb: 0              # optional budget for idle trees; oldest evicted first
 
 # =============================================================================
-# Kanban Review Dispatch
-# =============================================================================
-# First-class review tasks are dispatched automatically by default. The worker
-# is spawned with the bundled sdlc-review skill and can approve, request changes
-# back to the original implementer, or escalate a genuine external blocker.
-# Disable this only when every review is performed manually from the dashboard.
-kanban:
-  review_dispatch: true
-
-# =============================================================================
 # Terminal Tool Configuration
 # =============================================================================
 # Choose ONE of the following terminal configurations by uncommenting it.
@@ -883,7 +873,7 @@ compression:
 # Anthropic supports two TTL tiers for cached prefixes: "5m" and "1h". The
 # default "auto" picks per session: "1h" when a person types the turns (CLI,
 # TUI, Desktop, messaging), "5m" for subagents, cron, one-shots, webhooks,
-# Kanban, the API server and batch runs. "off" (or false/none/disabled/no)
+# The API server and batch runs. "off" (or false/none/disabled/no)
 # turns prompt caching off entirely; any other unrecognised value means "5m".
 #
 # prompt_caching:
@@ -1102,7 +1092,7 @@ hosted_rooms:
 # ENDED sessions whose last activity is older than retention_days. While
 # auto_prune is unset, Hermes asks once when the disk holding state.db runs
 # low (/autoprune on|off|later answers it). Open, pinned, and in-progress sessions are never
-# deleted. Stale automation sessions (cron/kanban/subagent/one-shot CLI) whose
+# deleted. Stale automation sessions (cron/subagent/one-shot CLI) whose
 # process died without closing them are first *closed*, then aged through a
 # further full retention window before removal.
 #
@@ -1787,7 +1777,7 @@ stt:
   #   local_command/xai/
   #   elevenlabs             -> unsupported; DEBUG log, then continue
   #   plugin providers       -> `prompt` in `**extra`; plugin owns limits
-  # prompt: "Hermes, Teknium, Nous Research, kanban"
+  # prompt: "Hermes, Teknium, Nous Research"
   local:
     model: "base"              # tiny | base | small | medium | large-v3 | turbo
     # language: ""             # blank = inherit stt.language; set "en", "es", "fr", etc. to force

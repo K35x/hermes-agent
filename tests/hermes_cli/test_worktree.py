@@ -272,7 +272,7 @@ class TestWorktreeLockPredicate:
 
 class TestWidenedPruner:
     """Behavior contracts for the widened pruner (#all-.worktrees coverage,
-    squash-merge escape hatch, kanban exclusion, preserved-work warning).
+    squash-merge escape hatch, preserved-work warning).
 
     Previously only ``hermes-*`` directories were considered, so salvage/
     review/port lanes created with raw ``git worktree add`` accumulated

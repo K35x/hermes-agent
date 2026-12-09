@@ -68,8 +68,8 @@ def storage_source(store, source, session_id, fallback):
     receipt = store.bindings.receipt(source.chat_id)
     if session_id not in receipt.lineage:
         raise AuthorityRefusal('admission_conflict')
-    # Producer labels (a2a, cron, kanban, bot_room, ``--source tool``, finite ``oneshot`` runs) survive the
-    # refresh: pickers filter on them (kanban/tool/oneshot hidden, cron in its own section). Interactive
+    # Producer labels (a2a, cron, bot_room, ``--source tool``, finite ``oneshot`` runs) survive the
+    # refresh: pickers filter on them (tool/oneshot hidden, cron in its own section). Interactive
     # surfaces keep the transport's ``local``, outside the state-owned stale-open sweeps keyed on cli/tui/acp.
     label = receipt.policy['source']
     # An adopted pre-authority row (main's cli/tui/gui history) keeps the label main wrote: its

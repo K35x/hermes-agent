@@ -638,8 +638,8 @@ def _validate_child_output_schema(
     _retry_result = None
     _history = result.get("messages") if isinstance(result.get("messages"), list) else None
     try:
-        # Same identity as the main child turn: this runs on the parent worker's thread, and an
-        # unmarked turn is misread as the dispatcher-owned worker by every HERMES_KANBAN_* gate.
+        # Same identity as the main child turn: this runs on the parent worker's thread, so an
+        # unmarked turn would be misread as the parent's own continuation.
         from agent.delegation_context import delegated_child_context
         from agent.subagents.routes import child_profile_scope
         with child_profile_scope(child), delegated_child_context(str(getattr(child, "session_id", "") or "")):

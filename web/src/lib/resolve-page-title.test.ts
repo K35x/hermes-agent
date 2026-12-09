@@ -31,8 +31,8 @@ describe("resolvePageTitle", () => {
 
   it("prefers plugin tab labels", () => {
     expect(
-      resolvePageTitle("/kanban", t, [{ path: "/kanban", label: "Kanban" }]),
-    ).toBe("Kanban");
+      resolvePageTitle("/notes", t, [{ path: "/notes", label: "Notes" }]),
+    ).toBe("Notes");
   });
 
   it("falls back to capitalized path segment for unknown routes", () => {

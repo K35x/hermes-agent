@@ -255,12 +255,12 @@ describe("plugin SDK calls follow the selected profile (PLG-3)", () => {
     vi.stubGlobal("fetch", fetchMock);
     setManagementProfile("beta");
 
-    await helper("/api/plugins/kanban/board?id=1");
-    await helper("/api/plugins/kanban/board?profile=alpha");
+    await helper("/api/plugins/notes/board?id=1");
+    await helper("/api/plugins/notes/board?profile=alpha");
 
     expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([
-      "/api/plugins/kanban/board?id=1&profile=beta",
-      "/api/plugins/kanban/board?profile=alpha",
+      "/api/plugins/notes/board?id=1&profile=beta",
+      "/api/plugins/notes/board?profile=alpha",
     ]);
   });
 
@@ -273,11 +273,11 @@ describe("plugin SDK calls follow the selected profile (PLG-3)", () => {
     const query = async (path: string, params?: Record<string, string>) =>
       new URL(await buildWsUrl(path, params)).searchParams;
 
-    const plugin = await query("/api/plugins/kanban/events", { board: "b" });
+    const plugin = await query("/api/plugins/notes/events", { board: "b" });
     expect([plugin.get("board"), plugin.getAll("profile"), plugin.get("token")]).toEqual([
       "b", ["beta"], "tok",
     ]);
-    expect((await query("/api/plugins/kanban/events", { profile: "alpha" })).getAll("profile")).toEqual(["alpha"]);
+    expect((await query("/api/plugins/notes/events", { profile: "alpha" })).getAll("profile")).toEqual(["alpha"]);
     expect((await query("/api/events")).has("profile")).toBe(false);
   });
 });

@@ -39,7 +39,6 @@
   "/init": true,
   "/insights": true,
   "/journey": false,
-  "/kanban": true,
   "/learn": true,
   "/learning": false,
   "/login": true,

@@ -225,51 +225,6 @@ gateway:
   insights:
     invalid_days: "Érvénytelen --days érték: {value}"
     error: "Hiba a betekintések generálásakor: {error}"
-  kanban:
-    error_prefix: "⚠ kanban hiba: {error}"
-    subscribed_suffix: "(feliratkozva — értesítést kapsz, ha a {task_id} befejeződik vagy elakad)"
-    truncated_suffix: "… (csonkítva; használd a `hermes kanban …` parancsot a terminálban a teljes kimenethez)"
-    no_output: "(nincs kimenet)"
-    wake:
-      completed: "befejeződött"
-      gave_up: "feladva (az újrapróbálkozások elfogytak)"
-      crashed: "összeomlott (a worker kilépett); a diszpécser újrapróbálja"
-      timed_out: "időtúllépés; a diszpécser újrapróbálja"
-      blocked: "blokkolva; figyelmet igényel"
-      review_requested: "átadva átnézésre; a megvalósítás elkészült"
-      changes_requested: "az átnézés módosításokat kért (BLOCK); a megvalósítás nincs jóváhagyva"
-      block_loop_detected: "ismételt blokkolások után triázsra irányítva; orkesztrációs figyelmet igényel"
-      status_default: "állapota megváltozott"
-      status_joiner: ", "
-      message: "[kanban] A(z) {task_id} feladat {status}.\nCím: {title}\nFelelős: @{assignee}\nTábla: {board}\n\nNézd meg az eredményt, vagy dönts a következő lépésről."
-      handoff: "Eredmény: {summary}"
-      review_detail: "Átnézési visszajelzés: {reason}\nNézd meg a meglévő kártyát és az aktuális átnézési futást; a munkát ugyanahhoz a megvalósítási feladathoz add vissza. Ezt a BLOCK-ot ne tekintsd jóváhagyásnak, és ne hozz létre duplikált feladatot."
-      guidance: "Ez egy automatikus feladatállapot-értesítés, nem kérés a feladat újbóli felbontására. Nézd meg az aktuális táblát, mielőtt követő feladatokat hoznál létre; ne hozz létre újra már létező feladatokat vagy gráfokat."
-    ping:
-      completed: "✔ {head} kész — {title}{handoff}"
-      review_requested: "👀 {head} átnézésre kész — {title}{handoff}"
-      changes_default_reason: "az átnéző visszajelzése módosítást kér"
-      reviewer_suffix: " — átnéző: @{reviewer}"
-      implementer_suffix: " → megvalósító: @{implementer}"
-      changes_requested: "🛑 {board_tag}Kanban {task_id} átnézése módosítást kért/BLOKK: {reason}{provenance}"
-      triage: "🛑 {head} TRIAGE-ba került — {why}{recurrences}{reason}"
-      triage_decision: "emberi döntés kell"
-      triage_attention: "orkesztrációs figyelmet igényel"
-      triage_recurrences: " ({value}x blokkolva ugyanazon ok miatt)"
-      reason_suffix: ": {value}"
-      failed_n_times: "{count} alkalommal bukott el egymás után"
-      kept_failing: "folyamatosan elbukott"
-      last_error: " (utolsó: {value})"
-      gave_up: "⛔ {head} mostantól blokkolva: {count}{last}. Hárítsd el az okot, majd `hermes kanban unblock {task_id}` (vagy `hermes kanban reassign {task_id}`). Naplók: `hermes kanban log {task_id}`."
-      limit_minutes: "a {minutes} perces limitjét"
-      limit_generic: "az időlimitjét"
-      timed_out: "⏱ {head} túllépte {span}, ezért leállítottuk; automatikusan újrapróbáljuk."
-      blocked: "⏸ {head} blokkolva{reason}"
-      crashed: "✖ {head} — a feldolgozója váratlanul leállt; automatikusan újrapróbáljuk."
-      status: "🔄 {head} → {status}"
-      board_tag: "[{board}] "
-      assignee_tag: "@{assignee} "
-      head: "{board_tag}{assignee_tag}Kanban {task_id}"
   personality:
     none_configured: "Nincs személyiség beállítva itt: `{path}/config.yaml`"
     header: "🎭 **Elérhető személyiségek**\n"
@@ -802,7 +757,7 @@ gateway:
     not_paused: "A Hermes nem volt szüneteltetve."
     reason_suffix: " (ok: {reason})"
     already_paused: "⏸️ A Hermes már szünetel{suffix}. Folytatás: `/pause off`."
-    paused: "⏸️ Szüneteltetve{suffix}. Az új cron-/kanban-/átjárómunka várakozik; a folyamatban lévő munka rendesen befejeződik. Folytatás: `/pause off`."
+    paused: "⏸️ Szüneteltetve{suffix}. Az új cron-/ -/átjárómunka várakozik; a folyamatban lévő munka rendesen befejeződik. Folytatás: `/pause off`."
   queue:
     usage: "Használat: /queue <prompt>"
     queued: "Sorba állítva a következő körre."
@@ -845,7 +800,7 @@ gateway:
     ack_generate: "AGENTS.md létrehozása a projekt átvizsgálása alapján…"
   moa:
     prepare_failed: "Nem sikerült előkészíteni a MoA kört."
-    managed_session: "A /moa nem érhető el ebben a munkamenetben: a csökkentett módú, konfiguráció nélküli, kanban és felügyelt workeres munkamenetek minden kört a saját modelljükön futtatnak. Küldd el a promptot /moa nélkül."
+    managed_session: "A /moa nem érhető el ebben a munkamenetben: a csökkentett módú, konfiguráció nélküli és felügyelt workeres munkamenetek minden kört a saját modelljükön futtatnak. Küldd el a promptot /moa nélkül."
   quick_command:
     no_output: "A parancs nem adott kimenetet."
     timed_out: "A gyorsparancs időtúllépés miatt leállt (30 s)."
@@ -1673,8 +1628,6 @@ slash:
     description: "Automatizálás beállítása blueprint sablonból"
   curator:
     description: "Háttérben futó skillkarbantartás (status, run, pin, archive, list-archived)"
-  kanban:
-    description: "Többprofilos együttműködési tábla (feladatok, hivatkozások, hozzászólások)"
   reload:
     description: ".env, MCP-szerverek (mcp) vagy skillek (skills) újratöltése"
   browser:
@@ -2055,7 +2008,6 @@ cli:
     tip_reset_new_session: "Tipp: a `/reset` azonnal új munkamenetet indít."
   single_query:
     query_label: "Lekérdezés:"
-    kanban_run_reclaimed: "kanban: ennek a workernek a futását indulás előtt visszavették; kilépés"
   shared:
     cancel: "Mégse"
     back: "← Vissza"
@@ -2483,7 +2435,6 @@ cli:
     session_not_found: "A munkamenet nem található: {session_id}"
     compressed_into: "A(z) {session_id} munkamenet a(z) {descendant} munkamenetbe lett tömörítve; a leszármazottat folytatom az átiratoddal."
     cannot_resume: "A munkamenet nem folytatható: {error}"
-    kanban_owned: "⛔ A(z) {session_id} munkamenet egy Kanban-worker átirata. Itt folytatva egy olyan írót hozna létre, amelyet a Kanban-tábla nem tud megfigyelni vagy felügyelni — ehelyett próbáld újra vagy oldd fel a kártyát a táblán, hogy a dispatcher legyen a következő futás tulajdonosa."
     cannot_resume_prefix: "A munkamenet nem folytatható:"
     resumed_session: "↻ Munkamenet folytatva"
     counts_one: "({count} felhasználói üzenet, összesen {total} üzenet)"
@@ -2995,8 +2946,6 @@ cli:
       failed: "A cron blueprint parancs nem sikerült: {error}"
     curator:
       failed: "(._.) curator: {error}"
-    kanban:
-      failed: "(._.) kanban hiba: {error}"
     memory:
       unknown_subcommand: "Ismeretlen /memory alparancs. Használható: pending, approve <id>, reject <id>, approval <on|off>."
     learn:
@@ -3865,7 +3814,6 @@ tips:
   t292: "A /topic Telegram-privátban bekapcsolja a felhasználó által kezelt többmunkamenetes topic módot — a /topic <id> helyben visszaállít korábbi munkameneteket."
   t293: "A /approve session|always a választott bizalmi hatókörrel futtatja a függőben lévő veszélyes parancsot; a /deny elutasítja."
   t294: "A /restart az aktív futások lezárása után kíméletesen újraindítja az átjárót, majd értesíti a kérőt, amikor újra elérhető."
-  t295: "A /kanban boards switch <slug> a chaten belülről váltja az aktív többprojektes Kanban-táblát."
   t296: "A /reload újratölti a ~/.hermes/.env fájlt a futó munkamenetbe — az új API-kulcsok újraindítás nélkül életbe lépnek."
   t297: "A no_agent=True beállítású cronjob ütemezetten futtat egy szkriptet, és közvetlenül a stdout-ját küldi el — nulla token, nulla LLM."
   t298: "Ha a cron-szkript stdout-ja üres, a futás csendes marad — semmi sem kerül kézbesítésre, ideális küszöbfigyelő szkriptekhez."

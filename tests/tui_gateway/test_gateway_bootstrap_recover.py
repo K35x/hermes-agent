@@ -102,27 +102,6 @@ def test_failure_names_the_reason_and_its_remedy(monkeypatch, tmp_path):
         "gateway incompatible: the gateway belongs to another Hermes install; stop it there"]
 
 
-def test_started_daemon_does_not_inherit_the_launch_time_kanban_board(monkeypatch, tmp_path):
-    """`hermes --tui` pins HERMES_KANBAN_BOARD for its own launch; the shared daemon this bootstrap
-    starts (spawn_unmanaged_gateway copies os.environ) must keep the profile's current board."""
-    module = _load_bootstrap()
-    home = (tmp_path / "home").resolve()
-    home.mkdir()
-    monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: home)
-    monkeypatch.setenv("HERMES_KANBAN_BOARD", "launch-board")
-    seen = []
-
-    def ensure(h, timeout=30, idle_exit=False):
-        import os
-        seen.append(os.environ.get("HERMES_KANBAN_BOARD"))
-        return SimpleNamespace(state="starting", endpoint=None, reason_code="deadline", detail=None)
-
-    monkeypatch.setattr(gateway_runtime, "ensure_gateway_runtime", ensure)
-    with pytest.raises(RuntimeError):
-        module.bootstrap(True)
-    assert seen == [None]
-
-
 @pytest.mark.parametrize("start,recover", [(True, False), (False, True)])
 def test_restart_wait_owner_is_attachable_on_start_and_recover(monkeypatch, tmp_path, start, recover):
     """GW-6: an owner in a restart's after-turn wait (draining/restart_wait) still owns its turns;

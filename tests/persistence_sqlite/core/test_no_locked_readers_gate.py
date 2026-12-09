@@ -23,7 +23,6 @@ _DEADLINE_S = 5.0
 READS: dict[str, Callable[[Any, Any], Any]] = {
     "sessions.get": lambda store, admin: store.sessions.get(SID),
     "sessions.list_row": lambda store, admin: store.sessions.list_row(SID),
-    "sessions.is_kanban_owned": lambda store, admin: store.sessions.is_kanban_owned(SID),
     "sessions.cron_run_identity": lambda store, admin: store.sessions.cron_run_identity(SID),
     "sessions.list_cron_job_runs": lambda store, admin: store.sessions.list_cron_job_runs("job"),
     "sessions.list_skill_scaffolded_sessions": lambda store, admin: store.sessions.list_skill_scaffolded_sessions(),

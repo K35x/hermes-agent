@@ -74,9 +74,9 @@ def _task_parent_handle(session: _MetricsSession, task_id: str) -> Any:
     return session.relay_session.handle
 
 
-# Session sources a Hermes dispatcher stamps on the finite CLI child it spawns: a kanban worker
-# (``kanban_db_dispatch``) and an A2A forward (``--source a2a``). Nobody is at either keyboard.
-_DISPATCHED_SOURCES = frozenset({"a2a", "kanban"})
+# Session sources a Hermes dispatcher stamps on the finite CLI child it spawns: an A2A forward
+# (``--source a2a``). Nobody is at that keyboard.
+_DISPATCHED_SOURCES = frozenset({"a2a"})
 
 
 def _with_launch_entrypoint(event: dict[str, Any]) -> dict[str, Any]:

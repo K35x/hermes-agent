@@ -222,51 +222,6 @@ gateway:
   insights:
     invalid_days: "잘못된 --days 값: {value}"
     error: "인사이트 생성 중 오류: {error}"
-  kanban:
-    error_prefix: "⚠ kanban 오류: {error}"
-    subscribed_suffix: "(구독 중 — {task_id}이(가) 완료되거나 차단되면 알림을 받습니다)"
-    truncated_suffix: "… (잘림; 전체 출력을 보려면 터미널에서 `hermes kanban …`을 사용하세요)"
-    no_output: "(출력 없음)"
-    wake:
-      completed: "completed"
-      gave_up: "gave up (retries exhausted)"
-      crashed: "crashed (worker exited); dispatcher will retry"
-      timed_out: "timed out; dispatcher will retry"
-      blocked: "blocked; needs attention"
-      review_requested: "handed off for review; the implementation is done"
-      changes_requested: "review requested changes (BLOCK); implementation is not approved"
-      block_loop_detected: "routed to triage after repeated blocks; orchestration attention needed"
-      status_default: "status changed"
-      status_joiner: ", "
-      message: "[kanban] Task {task_id} {status}.\nTitle: {title}\nAssignee: @{assignee}\nBoard: {board}\n\nCheck the result or decide the next step."
-      handoff: "Result: {summary}"
-      review_detail: "Review feedback: {reason}\nInspect the existing card and its current review run; return work to the same implementation task. Do not treat this BLOCK as approval and do not create a duplicate task."
-      guidance: "This is an automatic task-status notification, not a request to decompose the task again. Inspect the current board before creating follow-up tasks; do not recreate tasks or graphs that already exist."
-    ping:
-      completed: "✔ {head} 완료 — {title}{handoff}"
-      review_requested: "👀 {head} 리뷰 준비됨 — {title}{handoff}"
-      changes_default_reason: "리뷰어 피드백에 따라 변경이 필요해요"
-      reviewer_suffix: " — 리뷰어 @{reviewer}"
-      implementer_suffix: " → 구현자 @{implementer}"
-      changes_requested: "🛑 {board_tag}칸반 {task_id} 리뷰에서 변경 요청/BLOCK: {reason}{provenance}"
-      triage: "🛑 {head} TRIAGE로 이동됨 — {why}{recurrences}{reason}"
-      triage_decision: "사람의 결정이 필요해요"
-      triage_attention: "오케스트레이션 확인이 필요해요"
-      triage_recurrences: " (같은 원인으로 {value}회 차단됨)"
-      reason_suffix: ": {value}"
-      failed_n_times: "연속 {count}회 실패했어요"
-      kept_failing: "계속 실패했어요"
-      last_error: " (마지막: {value})"
-      gave_up: "⛔ {head}이(가) 차단됐어요: {count}{last}. 원인을 해결한 뒤 `hermes kanban unblock {task_id}`(또는 `hermes kanban reassign {task_id}`)를 실행하세요. 로그: `hermes kanban log {task_id}`."
-      limit_minutes: "{minutes}분 제한"
-      limit_generic: "시간 제한"
-      timed_out: "⏱ {head}이(가) {span}을(를) 넘겨 중지됐어요. 자동으로 다시 시도할게요."
-      blocked: "⏸ {head} 차단됨{reason}"
-      crashed: "✖ {head} — 워커가 예기치 않게 중지됐어요. 자동으로 다시 시도할게요."
-      status: "🔄 {head} → {status}"
-      board_tag: "[{board}] "
-      assignee_tag: "@{assignee} "
-      head: "{board_tag}{assignee_tag}칸반 {task_id}"
   personality:
     none_configured: "`{path}/config.yaml`에 구성된 성격이 없습니다"
     header: "🎭 **사용 가능한 성격**\n"
@@ -835,7 +790,7 @@ gateway:
     ack_generate: "프로젝트 스캔 결과로 AGENTS.md를 생성하고 있어요…"
   moa:
     prepare_failed: "MoA 턴을 준비하지 못했어요."
-    managed_session: "이 세션에서는 /moa를 사용할 수 없습니다. 안전 모드, 설정 없음, kanban, 관리형 워커 세션은 모든 턴을 자체 모델로 실행합니다. /moa 없이 프롬프트를 보내세요."
+    managed_session: "이 세션에서는 /moa를 사용할 수 없습니다. 안전 모드, 설정 없음, 관리형 워커 세션은 모든 턴을 자체 모델로 실행합니다. /moa 없이 프롬프트를 보내세요."
   quick_command:
     no_output: "명령이 출력을 반환하지 않았어요."
     timed_out: "빠른 명령 시간 초과 (30초)."
@@ -1656,8 +1611,6 @@ slash:
     description: "블루프린트 템플릿으로 자동화 설정"
   curator:
     description: "백그라운드 스킬 유지 관리 (status, run, pin, archive, list-archived)"
-  kanban:
-    description: "다중 프로필 협업 보드 (작업, 링크, 댓글)"
   reload:
     description: ".env, MCP 서버(mcp) 또는 스킬(skills) 다시 불러오기"
   browser:
@@ -2038,7 +1991,6 @@ cli:
     tip_reset_new_session: "팁: `/reset`으로 바로 새 세션을 시작할 수 있어요."
   single_query:
     query_label: "질의:"
-    kanban_run_reclaimed: "kanban: 이 워커의 실행이 시작 전에 회수됐어요. 종료해요"
   shared:
     cancel: "취소"
     back: "← 뒤로"
@@ -2466,7 +2418,6 @@ cli:
     session_not_found: "세션을 찾을 수 없어요: {session_id}"
     compressed_into: "세션 {session_id}은(는) {descendant}(으)로 압축됐어요. 기록과 함께 후속 세션을 재개해요."
     cannot_resume: "세션을 재개할 수 없어요: {error}"
-    kanban_owned: "⛔ 세션 {session_id}은(는) Kanban 워커의 기록입니다. 여기서 재개하면 Kanban 보드가 관찰하거나 감독할 수 없는 작성자가 생깁니다 — 대신 보드에서 카드를 재시도하거나 차단을 해제하여 디스패처가 다음 실행을 소유하도록 하세요."
     cannot_resume_prefix: "세션을 재개할 수 없어요:"
     resumed_session: "↻ 세션 재개됨"
     counts_one: "(사용자 메시지 {count}개, 전체 메시지 {total}개)"
@@ -2978,8 +2929,6 @@ cli:
       failed: "크론 블루프린트 명령 실패: {error}"
     curator:
       failed: "(._.) curator: {error}"
-    kanban:
-      failed: "(._.) 칸반 오류: {error}"
     memory:
       unknown_subcommand: "알 수 없는 /memory 하위 명령이에요. 사용 가능: pending, approve <id>, reject <id>, approval <on|off>."
     learn:
@@ -3848,7 +3797,6 @@ tips:
   t292: "Telegram DM에서 /topic은 사용자가 관리하는 다중 세션 토픽 모드를 켜요 — /topic <id>로 이전 세션을 바로 복원할 수 있어요."
   t293: "/approve session|always는 대기 중인 위험 명령을 선택한 신뢰 범위로 실행하고, /deny는 거부해요."
   t294: "/restart는 진행 중인 실행을 마무리한 뒤 게이트웨이를 안전하게 재시작하고, 복구되면 요청자에게 알려줘요."
-  t295: "/kanban boards switch <slug>로 채팅 안에서 활성 다중 프로젝트 칸반 보드를 바꿀 수 있어요."
   t296: "/reload는 실행 중인 세션에 ~/.hermes/.env를 다시 불러와요 — 재시작 없이 새 API 키를 적용할 수 있어요."
   t297: "no_agent=True로 만든 cronjob은 예약된 시간에 스크립트를 실행하고 stdout을 그대로 전달해요 — 토큰도 LLM도 쓰지 않아요."
   t298: "크론 스크립트의 stdout이 비어 있으면 조용히 넘어가요 — 아무것도 전달되지 않아서 임계값 감시용으로 딱 맞아요."

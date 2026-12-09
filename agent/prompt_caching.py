@@ -159,7 +159,7 @@ def is_qwen_model(model: str) -> bool:
 # ``curator`` the background skill curator (tens of back-to-back calls); both are machine-paced.
 AUTO_CACHE_TTL = "auto"
 MACHINE_PACED_SOURCES = frozenset({
-    "subagent", "cron", "oneshot", "webhook", "kanban", "api", "api_server", "tool", "batch", "curator",
+    "subagent", "cron", "oneshot", "webhook", "api", "api_server", "tool", "batch", "curator",
     "a2a", "gateway_hygiene"})
 
 

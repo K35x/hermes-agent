@@ -284,7 +284,6 @@ def test_real_db_openers_honor_configured_delete(monkeypatch, tmp_path):
     from gateway import delivery_ledger
     from gateway.platforms.api_server import ResponseStore
     from hermes_cli import projects_db
-    from hermes_cli import kanban_db_connect as kbc
     from persistence.sqlite._holder import StoreHolder
     from persistence_assembly import open_persistence_reader
     from plugins.platforms.discord.recovery import DiscordRecoveryStore
@@ -337,14 +336,6 @@ def test_real_db_openers_honor_configured_delete(monkeypatch, tmp_path):
     with open_persistence_reader(store_location(delivery_ledger._scope())) as reader, raw_holder(reader)._read_ctx() as conn:
         observed["delivery_ledger"] = conn.execute("PRAGMA journal_mode").fetchone()[0].lower()
 
-    kanban_conn = kbc.connect(db_path=tmp_path / "kanban.db")
-    try:
-        observed["kanban"] = kanban_conn.execute(
-            "PRAGMA journal_mode"
-        ).fetchone()[0].lower()
-    finally:
-        kanban_conn.close()
-
     projects_conn = projects_db.connect(db_path=tmp_path / "projects.db")
     try:
         observed["projects"] = projects_conn.execute(
@@ -368,7 +359,6 @@ def test_real_db_openers_honor_configured_delete(monkeypatch, tmp_path):
         "cron_executions": "delete",
         "discord_recovery": "delete",
         "session_db": "delete",
-        "kanban": "delete",
         "projects": "delete",
         "response_store": "delete",
     }

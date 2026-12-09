@@ -20,7 +20,7 @@ from tools import context as tool_context, schema_sanitizer
 from tools.registry import (
     CHECK_FN_CACHE_BYPASS, check_fn_cache_epoch, check_fn_cache_scope, check_fn_verdict_window, discover_builtin_tools,
     registry)
-from tools.toolsets import _is_delegated_child_context, _is_dispatcher_owned_worker, _select_tool_names
+from tools.toolsets import _select_tool_names
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +77,7 @@ _tool_defs_cache_lock = threading.Lock()
 
 # FIFO cap: 8 covers a long-lived gateway's warm set of platform/toolset combos.
 # Hard cap on memoized get_tool_definitions() results. A long-lived Gateway process sees many distinct
-# toolset/config fingerprints over its lifetime (per-session toolset sets, config edits, kanban-task
+# toolset/config fingerprints over its lifetime (per-session toolset sets, config edits, task
 # toggles); without a bound the cache grows unboundedly. 8 comfortably covers the warm working set (the
 # handful of distinct platform/toolset combos a gateway actually serves) while keeping the cap small.
 # (#19251)
@@ -152,7 +152,7 @@ def _tool_defs_cache_key(
 
     Covers every argument plus everything that changes the result without one:
     registry generation, check_fn cache epoch, config.yaml stat signature (dynamic
-    schemas), kanban context, profile scope. check_fn verdicts expire the entry
+    schemas), profile scope. check_fn verdicts expire the entry
     itself (see get_tool_definitions).
     """
     profile_scope = check_fn_cache_scope()
@@ -168,8 +168,7 @@ def _tool_defs_cache_key(
     return (
         registry.current_scope_key(), frozenset(enabled_toolsets) if enabled_toolsets is not None else None,
         frozenset(disabled_toolsets) if disabled_toolsets else None, registry._generation, cfg_fp,
-        bool(os.environ.get("HERMES_KANBAN_TASK")), bool(skip_tool_search_assembly),
-        _is_delegated_child_context(), _is_dispatcher_owned_worker(), profile_scope, check_fn_cache_epoch(),
+        bool(skip_tool_search_assembly), profile_scope, check_fn_cache_epoch(),
         hosted_scope() is not None,
     )
 
@@ -340,11 +339,7 @@ def _compute_tool_definitions(enabled_toolsets: Optional[list[str]] = None, disa
                               quiet_mode: bool = False, skip_tool_search_assembly: bool = False) -> list[dict[str, Any]]:
     """Uncached implementation of :func:`get_tool_definitions`."""
     tools_to_include = _select_tool_names(enabled_toolsets, disabled_toolsets, quiet_mode)
-    # Selection is per schema, not per process/profile. Kanban's local checks
-    # are uncached; the outer definitions cache already keys on this selection.
-    from tools.kanban_toolset_context import scoped_kanban_toolset_selection
-    with scoped_kanban_toolset_selection(enabled_toolsets):
-        filtered_tools = _apply_dynamic_schemas(registry.get_definitions(tools_to_include, quiet=quiet_mode))
+    filtered_tools = _apply_dynamic_schemas(registry.get_definitions(tools_to_include, quiet=quiet_mode))
     global _last_resolved_tool_names
     _last_resolved_tool_names = [t["function"]["name"] for t in filtered_tools]
 

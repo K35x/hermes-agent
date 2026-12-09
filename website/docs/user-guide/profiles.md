@@ -72,13 +72,13 @@ If a cloned profile has no model selection of its own, creation inherits the cur
 
 When a gateway is running for the current profile, `profile create` asks it to make the profile, so the CLI, the dashboard and the Desktop app all create through the same running process. With `HERMES_TUI_GATEWAY_URL` set, the profile is made on that gateway's machine; if it can't be reached the command fails and nothing is created locally. With no gateway running, the profile is made in the terminal's own process, as before.
 
-If you plan to use this profile as a kanban worker (or want the kanban orchestrator to route work to it), pass `--description "<role>"` at create time so the orchestrator knows what it's good at:
+Pass `--description "<role>"` at create time to record what the profile is for:
 
 ```bash
 hermes profile create researcher --description "Reads source code and external docs, writes findings."
 ```
 
-You can also set or auto-generate the description later with `hermes profile describe` — see the [Kanban guide](./features/kanban#auto-vs-manual-orchestration) for the full routing model.
+You can also set or auto-generate the description later with `hermes profile describe`.
 
 ### Clone config only (`--clone`)
 

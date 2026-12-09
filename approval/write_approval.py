@@ -169,17 +169,15 @@ class GateDecision:
 def _slash_review_surface() -> bool:
     """Whether the ACTIVE turn has a human who can type ``/<subsystem> pending``: the interactive
     CLI, TUI/desktop (exec route), and chat-gateway sessions all answer it now. Headless worker
-    contexts — cron (``HERMES_CRON_SESSION``), kanban (``HERMES_KANBAN_TASK``) and the unattended
-    programmatic platforms (api_server, webhook delivery) — have nobody at a prompt, so the staged
-    hint must not name a command nobody can deliver (#98330); it names the pending dir instead."""
+    contexts — cron (``HERMES_CRON_SESSION``) and the unattended programmatic platforms (api_server,
+    webhook delivery) — have nobody at a prompt, so the staged hint must not name a command nobody
+    can deliver (#98330); it names the pending dir instead."""
     def _env(name: str) -> str:
         try:
             from gateway.session_context import get_session_env
             return get_session_env(name, "") or ""
         except Exception:  # standalone/tests: process env is the fallback
             return os.environ.get(name, "") or ""
-    if _env("HERMES_KANBAN_TASK").strip():
-        return False
     try:
         from utils import is_truthy_value
         if is_truthy_value(_env("HERMES_CRON_SESSION")):

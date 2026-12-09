@@ -43,7 +43,7 @@ def _add_refresh_prompts(sessions_subparsers) -> None:
     _flag(refresh, "--json", help="Machine-readable output")
 
 
-_ALL_HELP = "Show every source (cron, webhook, push, kanban, tool, one-shot) and sessions with no messages"
+_ALL_HELP = "Show every source (cron, webhook, push, tool, one-shot) and sessions with no messages"
 
 
 def _add_browse(sessions_subparsers) -> None:
@@ -228,7 +228,7 @@ def build_sessions_parser(subparsers, *, cmd_sessions: Callable) -> None:
             "the file, switches the mode, and verifies the file header.")
     sessions_set_journal_mode.add_argument("mode", choices=("delete", "wal"), help="Target journal mode")
     sessions_set_journal_mode.add_argument("--db", default=None, metavar="PATH",
-        help="Convert another Hermes SQLite store (e.g. kanban.db) instead of the profile's state.db")
+        help="Convert another Hermes SQLite store instead of the profile's state.db")
     _flag(sessions_set_journal_mode, "--force",
         help="Proceed when the holder scan itself fails (cannot prove the store is quiet) after stopping every "
             "Hermes process yourself; a process the scan does find is still refused")

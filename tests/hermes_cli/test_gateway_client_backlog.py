@@ -101,22 +101,6 @@ class CardOwner:
 
 
 @pytest.mark.asyncio
-async def test_kanban_worker_settles_a_card_whose_turn_outstreams_the_client_queue(monkeypatch, tmp_path):
-    from gateway import session_kanban
-    from hermes_cli import kanban_worker_client
-
-    @asynccontextmanager
-    async def connect():
-        async with GatewayClient(CardOwner(6000)) as client:
-            yield client
-
-    monkeypatch.setattr(gateway_client, "connect_gateway", connect)
-    monkeypatch.setattr(session_kanban, "worker_result", lambda *_: {"exit_code": 0, "last_output": "card closed"})
-    monkeypatch.delenv("HERMES_TUI_GATEWAY_URL", raising=False)
-    assert await asyncio.wait_for(kanban_worker_client.run({"task_id": "t1"}, str(tmp_path / "kanban.db")), 5) == 0
-
-
-@pytest.mark.asyncio
 async def test_closing_as_a_waiting_frame_lands_still_ends_the_reader():
     """A close that lands just as the consumer makes room still ends the reader, so ``__aexit__``
     returns instead of waiting on the open socket forever."""

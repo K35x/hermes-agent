@@ -44,7 +44,7 @@ _SESSION_VARS = (
     "HERMES_SESSION_SCOPE_ID", "HERMES_SESSION_KEY", "HERMES_SESSION_ID",
     "HERMES_UI_SESSION_ID", "HERMES_SESSION_MESSAGE_ID", "HERMES_SESSION_PROFILE",
     "HERMES_CRON_SESSION", "HERMES_SESSION_PARENT_CHAT_ID",
-    # The trusted sender of THIS turn. USER_ID is the session ROUTE (kanban/cron/send_message rebuild
+    # The trusted sender of THIS turn. USER_ID is the session ROUTE (cron/send_message rebuild
     # routes from it) and is empty in a shared chat (Telegram observe mode); ACTOR is who asked.
     "HERMES_SESSION_ACTOR_ID", "HERMES_SESSION_ACTOR_NAME",
 ))
@@ -57,7 +57,7 @@ _ACTOR_VAR_NAMES = frozenset({"HERMES_SESSION_ACTOR_ID", "HERMES_SESSION_ACTOR_N
 
 # Whether this channel can route an ASYNC completion back AFTER the turn ends (see
 # ``async_delivery_supported()``).  _UNSET => supported (CLI, contextvar-unaware paths); stateless
-# adapters (API server, Kanban workers) opt OUT via ``supports_async_delivery = False`` at bind.
+# adapters (API server) opt OUT via ``supports_async_delivery = False`` at bind.
 _SESSION_ASYNC_DELIVERY = ContextVar("HERMES_SESSION_ASYNC_DELIVERY", default=_UNSET)
 
 # Request-local proof that the client resumes SessionDB history. No env fallback
@@ -253,7 +253,7 @@ def get_session_env(name: str, default: str = "") -> str:
 # desktop bind HERMES_SESSION_SOURCE, so both are consulted).  Default-deny: an unrecognized
 # identity counts as messaging.  Mirrors LOCAL_SESSION_SOURCE_IDS in apps/desktop session-source.ts.
 NON_MESSAGING_SESSION_SURFACES = frozenset({
-    "", "api_server", "cli", "codex", "desktop", "gateway", "kanban", "local",
+    "", "api_server", "cli", "codex", "desktop", "gateway", "local",
     "tool", "tui", "webhook",
 })
 
@@ -279,12 +279,11 @@ def declare_stateless_channel() -> None:
 
 def async_delivery_supported() -> bool:
     """Whether the current session can deliver a background completion later.  False for
-    stateless channels (:func:`declare_stateless_channel`), Kanban workers
-    (``HERMES_KANBAN_TASK``: one-shot subprocesses whose parent disappears after the turn) and
-    registered worker processes: a managed worker exits at its turn boundary, so detached work
-    it scheduled would be lost (recovered ``unknown``) and its completion queue has no reader."""
+    stateless channels (:func:`declare_stateless_channel`) and registered worker processes:
+    a managed worker exits at its turn boundary, so detached work it scheduled would be lost
+    (recovered ``unknown``) and its completion queue has no reader."""
     from agent.runtime_session_store import is_worker_process
-    if os.environ.get("HERMES_KANBAN_TASK") or is_worker_process():
+    if is_worker_process():
         return False
     value = _SESSION_ASYNC_DELIVERY.get()
     return True if value is _UNSET else bool(value)

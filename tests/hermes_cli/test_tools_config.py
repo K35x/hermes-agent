@@ -9,7 +9,7 @@ import pytest
 from hermes_cli.nous_account import NousPortalAccountInfo, NousToolAccessInfo
 from hermes_cli.nous_subscription import NousSubscriptionFeatures
 from hermes_cli.tools_config import (
-    _apply_toolset_change, _checklist_toolset_keys, _run_post_setup, _save_platform_tools, _toolset_has_keys,
+    _apply_toolset_change, _run_post_setup, _save_platform_tools, _toolset_has_keys,
     TOOL_CATEGORIES, _visible_providers, tools_command)
 from tools.toolsets import _DEFAULT_OFF_TOOLSETS, _RECENTLY_SHIPPED_TOOLSETS, _get_platform_tools, CONFIGURABLE_TOOLSETS
 
@@ -610,20 +610,6 @@ def test_get_effective_configurable_toolsets_dedupes_bundled_plugins():
 
 
 
-
-
-# Kanban now participates in the checklist: an explicit deselection must be
-# both visible in the diff and durable in the platform selection.
-def test_kanban_checklist_reports_and_persists_explicit_removal():
-    config = {"platform_toolsets": {"telegram": ["kanban", "web", "terminal"]}}
-    current = _get_platform_tools(config, "telegram", include_default_mcp_servers=False)
-    universe = _checklist_toolset_keys("telegram")
-    new_enabled = current - {"kanban"}
-    assert ((current - new_enabled) & universe) == {"kanban"}
-    with patch("hermes_cli.tools_config.save_config"):
-        _save_platform_tools(config, "telegram", new_enabled)
-    assert "kanban" not in _get_platform_tools(config, "telegram", include_default_mcp_servers=False)
-    assert {"web", "terminal"} <= set(config["platform_toolsets"]["telegram"])
 
 
 def test_vision_picker_custom_endpoint(tmp_path, monkeypatch):

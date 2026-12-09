@@ -222,51 +222,6 @@ gateway:
   insights:
     invalid_days: "無效的 --days 值：{value}"
     error: "產生洞察時發生錯誤：{error}"
-  kanban:
-    error_prefix: "⚠ kanban 錯誤：{error}"
-    subscribed_suffix: "（已訂閱 — 當 {task_id} 完成或被封鎖時將通知您）"
-    truncated_suffix: "…（已截斷；如需完整輸出請在終端機執行 `hermes kanban …`）"
-    no_output: "（無輸出）"
-    wake:
-      completed: "completed"
-      gave_up: "gave up (retries exhausted)"
-      crashed: "crashed (worker exited); dispatcher will retry"
-      timed_out: "timed out; dispatcher will retry"
-      blocked: "blocked; needs attention"
-      review_requested: "handed off for review; the implementation is done"
-      changes_requested: "review requested changes (BLOCK); implementation is not approved"
-      block_loop_detected: "routed to triage after repeated blocks; orchestration attention needed"
-      status_default: "status changed"
-      status_joiner: ", "
-      message: "[kanban] Task {task_id} {status}.\nTitle: {title}\nAssignee: @{assignee}\nBoard: {board}\n\nCheck the result or decide the next step."
-      handoff: "結果：{summary}"
-      review_detail: "Review feedback: {reason}\nInspect the existing card and its current review run; return work to the same implementation task. Do not treat this BLOCK as approval and do not create a duplicate task."
-      guidance: "這是自動任務狀態通知，不是再次分解任務的請求。建立後續任務前請先檢查目前看板；不要重複建立已存在的任務或任務圖。"
-    ping:
-      completed: "✔ {head} 已完成 — {title}{handoff}"
-      review_requested: "👀 {head} 可供審查 — {title}{handoff}"
-      changes_default_reason: "審查者回饋要求修改"
-      reviewer_suffix: " — 審查者 @{reviewer}"
-      implementer_suffix: " → 實作者 @{implementer}"
-      changes_requested: "🛑 {board_tag}Kanban {task_id} 審查要求修改／BLOCK：{reason}{provenance}"
-      triage: "🛑 {head} 已轉入 TRIAGE — {why}{recurrences}{reason}"
-      triage_decision: "需要人工決策"
-      triage_attention: "需要協調方關注"
-      triage_recurrences: "（因相同原因已被阻擋 {value} 次）"
-      reason_suffix: "：{value}"
-      failed_n_times: "已連續失敗 {count} 次"
-      kept_failing: "持續失敗"
-      last_error: "（最後錯誤：{value}）"
-      gave_up: "⛔ {head} 現已被阻擋：{count}{last}。修正原因後執行 `hermes kanban unblock {task_id}`（或 `hermes kanban reassign {task_id}`）。日誌：`hermes kanban log {task_id}`。"
-      limit_minutes: "{minutes} 分鐘的限制"
-      limit_generic: "時間限制"
-      timed_out: "⏱ {head} 超過{span}而被停止；將自動重試。"
-      blocked: "⏸ {head} 已被阻擋{reason}"
-      crashed: "✖ {head} — 其工作者意外停止；將自動重試。"
-      status: "🔄 {head} → {status}"
-      board_tag: "[{board}] "
-      assignee_tag: "@{assignee} "
-      head: "{board_tag}{assignee_tag}Kanban {task_id}"
   personality:
     none_configured: "`{path}/config.yaml` 中未設定人格"
     header: "🎭 **可用人格**\n"
@@ -792,7 +747,7 @@ gateway:
     not_paused: "Hermes 並未暫停。"
     reason_suffix: " （原因：{reason}）"
     already_paused: "⏸️ Hermes 已處於暫停狀態{suffix}。使用 `/pause off` 恢復。"
-    paused: "⏸️ 已暫停{suffix}。新的排程／kanban／閘道工作將暫緩；進行中的工作會正常完成。使用 `/pause off` 恢復。"
+    paused: "⏸️ 已暫停{suffix}。新的排程／閘道工作將暫緩；進行中的工作會正常完成。使用 `/pause off` 恢復。"
   queue:
     usage: "用法：/queue <prompt>"
     queued: "已排入下一輪佇列。"
@@ -835,7 +790,7 @@ gateway:
     ack_generate: "正在依專案掃描結果產生 AGENTS.md…"
   moa:
     prepare_failed: "準備 MoA 回合失敗。"
-    managed_session: "此工作階段無法使用 /moa：安全模式、無設定、kanban 與受管 worker 工作階段的每一輪都在自身模型上執行。請直接傳送提示，不要加 /moa。"
+    managed_session: "此工作階段無法使用 /moa：安全模式、無設定、 與受管 worker 工作階段的每一輪都在自身模型上執行。請直接傳送提示，不要加 /moa。"
   quick_command:
     no_output: "指令沒有回傳任何輸出。"
     timed_out: "快速指令逾時（30 秒）。"
@@ -1656,8 +1611,6 @@ slash:
     description: "從藍圖範本建立自動化"
   curator:
     description: "背景技能維護（status、run、pin、archive、list-archived）"
-  kanban:
-    description: "多設定檔協作看板（任務、連結、留言）"
   reload:
     description: "重新載入 .env、MCP 伺服器（mcp）或技能（skills）"
   browser:
@@ -2038,7 +1991,6 @@ cli:
     tip_reset_new_session: "提示：`/reset` 會立即開始新的工作階段。"
   single_query:
     query_label: "查詢："
-    kanban_run_reclaimed: "kanban：此工作者的執行在開始前已被回收；正在結束"
   shared:
     cancel: "取消"
     back: "← 返回"
@@ -2466,7 +2418,6 @@ cli:
     session_not_found: "找不到工作階段：{session_id}"
     compressed_into: "工作階段 {session_id} 已壓縮為 {descendant}；將以你的對話紀錄恢復後續的工作階段。"
     cannot_resume: "無法恢復工作階段：{error}"
-    kanban_owned: "⛔ 工作階段 {session_id} 是 Kanban 工作執行緒的記錄。在此恢復會建立一個 Kanban 看板無法觀察或監督的寫入者——請改為在看板上重試或解除卡片的封鎖，讓調度器擁有下一次執行。"
     cannot_resume_prefix: "無法恢復工作階段："
     resumed_session: "↻ 已恢復工作階段"
     counts_one: "（{count} 則使用者訊息，共 {total} 則訊息）"
@@ -2978,8 +2929,6 @@ cli:
       failed: "Cron 藍圖指令失敗：{error}"
     curator:
       failed: "(._.) curator：{error}"
-    kanban:
-      failed: "(._.) kanban 錯誤：{error}"
     memory:
       unknown_subcommand: "未知的 /memory 子指令。可用：pending、approve <id>、reject <id>、approval <on|off>。"
     learn:
@@ -3848,7 +3797,6 @@ tips:
   t292: "在 Telegram 私訊中，/topic 會啟用由使用者管理的多工作階段主題模式 — /topic <id> 可就地恢復過去的工作階段。"
   t293: "/approve session|always 會以你選擇的信任範圍執行待批准的危險指令；/deny 則拒絕它。"
   t294: "/restart 會在等待進行中的執行結束後平順地重新啟動閘道，恢復後再通知發出請求的人。"
-  t295: "/kanban boards switch <slug> 可直接在聊天中切換目前使用的多專案 Kanban 看板。"
   t296: "/reload 會將 ~/.hermes/.env 重新載入到執行中的工作階段 — 不必重新啟動即可套用新的 API 金鑰。"
   t297: "設定 no_agent=True 的 cronjob 會依排程執行腳本並直接送出其 stdout — 零 token、零 LLM。"
   t298: "排程腳本的 stdout 為空代表靜默執行 — 不會投遞任何內容，非常適合門檻監控。"

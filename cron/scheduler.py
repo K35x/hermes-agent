@@ -2270,10 +2270,10 @@ class _CronRunScope:
         # Scope cron approval policy; exit() RESETS via token (pinning "" would suppress the legacy
         # os.environ fallback used by standalone entrypoints/tests).
         self._cron_session_token = self._cron_session_var.set("1")
-        # Mark NOT the kanban worker: a worker's cronjob(action="run") lands here with
-        # HERMES_KANBAN_TASK in env, and an unrelated job could close the worker's task. Must be a
-        # ContextVar, NOT an os.environ clear (env is shared with the worker heartbeat and
-        # concurrent jobs); copy_context() carries it into the agent thread.
+        # Mark this run as not the parent session's own work: a cronjob(action="run") fired from
+        # inside a turn lands here, and an unrelated job must not inherit that turn's ownership.
+        # Must be a ContextVar, NOT an os.environ clear (env is shared with concurrent jobs);
+        # copy_context() carries it into the agent thread.
         self._non_dispatcher_token = enter_non_dispatcher_owned_context()
         # Each run is its own MCP spend "chat" (its approval session key is "" for every job).
         from tools.mcp.policy import bind_run

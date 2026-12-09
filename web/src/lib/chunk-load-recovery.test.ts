@@ -44,7 +44,7 @@ describe("reloadForChunkLoadError", () => {
   it("ignores plugin bundles, ordinary errors, and tabs without session storage", async () => {
     const { deps, reload } = builds("A", "B");
     const plugin = new Error(
-      "Failed to fetch dynamically imported module: http://127.0.0.1:9119/dashboard-plugins/kanban/dist/index.js",
+      "Failed to fetch dynamically imported module: http://127.0.0.1:9119/dashboard-plugins/notes/dist/index.js",
     );
     expect(await reloadForChunkLoadError(plugin, { ...deps, storage: memoryStorage() })).toBe(false);
     expect(await reloadForChunkLoadError(new Error("boom"), { ...deps, storage: memoryStorage() })).toBe(false);

@@ -102,8 +102,8 @@ def _sweep(repo_root: str, dry_run: bool, older_than: Optional[float] = None) ->
 
 
 def _attended_records(records, plan) -> list:
-    """The attended reclaim's records minus trees the sweep already decided (archived, removed,
-    kanban) and minus any tree a live process works in: those are never touched here either."""
+    """The attended reclaim's records minus trees the sweep already decided (archived, removed)
+    and minus any tree a live process works in: those are never touched here either."""
     from hermes_cli.worktree_sweep import classic_mode, live_process_pids, sweep_settings
     if classic_mode(sweep_settings()):
         return records
@@ -128,8 +128,7 @@ def _prune(worktree_gc, repo_root: str, args) -> int:
         tree_records = _attended_records(
             worktree_gc.audit_worktrees(repo_root, with_sizes=False, older_than_days=older_than), plan)
         actions += worktree_gc.reclaim_worktrees(repo_root, dry_run=dry_run, records=tree_records)
-        kept = [r for r in tree_records if r.verdict == "keep"
-                and "kanban" not in r.reason and "in use" not in r.reason]
+        kept = [r for r in tree_records if r.verdict == "keep" and "in use" not in r.reason]
         if kept and not as_json:
             print(f"Preserved {len(kept)} tree(s) with real work:")
             for r in kept:

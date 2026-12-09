@@ -18,7 +18,7 @@ replies reach its viewers only, never the chat, which now gets only its new conv
 
 The key carries no platform slot, so a reader that parses a chat out of a session key
 (``gateway.run._parse_session_key``) finds none and delivers nowhere. Its turns bind the session
-variables a Desktop session's turn binds (``session_env_source``), so a reminder, a kanban subscription
+variables a Desktop session's turn binds (``session_env_source``), so a reminder
 or a ``send_message`` it starts names the app, never the chat. The chat naming the conversation again
 (``/resume``) moves it back onto the chat's route (``SessionAuthority.name_lane``).
 
@@ -121,7 +121,7 @@ def session_env_source(runner, source):
     if key is None:
         if getattr(source, 'shared_session', False) and source.chat_type != 'dm':
             # A shared chat's route has no user (Telegram observe commands keep the sender only for
-            # slash access): kanban/cron/send_message rebuild routes from these vars. The sender
+            # slash access): cron/send_message rebuild routes from these vars. The sender
             # still reaches tools as HERMES_SESSION_ACTOR_*, bound from the SessionContext.
             return dataclasses.replace(source, user_id=None, user_id_alt=None, user_name=None)
         return source

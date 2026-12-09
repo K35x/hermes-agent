@@ -528,7 +528,7 @@ class GatewayRuntimeAPI:
             message = await original_receive()
             # Only a socket admitted INTO the restart wait (to answer a parked prompt) outlives it. One
             # opened before the wait is cut as before: its client reconnects to the next owner, and a
-            # held one (a kanban worker polling its card) would otherwise pin the drain to its cap.
+            # held one (a machine poller) would otherwise pin the drain to its cap.
             if ((descriptor['state'] != 'ready' or self.runner._draining) and not allow_draining
                     and not (admitted_in_wait and restart_wait_open(self.runner))):
                 return {'type': 'websocket.disconnect', 'code': 1013}
@@ -579,7 +579,7 @@ class GatewayRuntimeAPI:
                 return await self.app(scope, receive, send)
         allow_draining = not operator
         # Decided here, at admission, not at the mint: a restart wait that opened after the client's
-        # discovery still refuses the machine poller that asked to stay out of it (a Kanban worker),
+        # discovery still refuses the machine poller that asked to stay out of it,
         # which would otherwise hold the turn the wait is waiting on.
         admitted_in_wait = restart_wait_open(self.runner) and not grant.get('refuse_restart_wait')
         # A restart's after-turn wait still owns its turns: an interactive client attaches to answer

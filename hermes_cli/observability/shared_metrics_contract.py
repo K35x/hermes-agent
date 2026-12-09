@@ -428,7 +428,7 @@ PROVIDER_SETUP_SURFACES = frozenset({"cli_model", "cli_setup", "dashboard", "des
 PROVIDER_SETUP_EVENTS = frozenset({"abandoned", "completed", "failed", "started"})
 PROVIDER_SETUP_FAILURE_CLASSES = frozenset({"auth", "cancelled", "network", "no_models", "none", "other"})
 FEATURES = frozenset({
-    "browser", "bot_mode", "cron", "curator", "delegation", "desktop", "gateway_platform", "kanban", "mcp",
+    "browser", "bot_mode", "cron", "curator", "delegation", "desktop", "gateway_platform", "mcp",
     "memory", "plugins", "projects", "skills_created", "tui", "voice",
 })
 DAYS_SINCE_INSTALL_BUCKETS = frozenset({"same_day", "1d_to_7d", "7d_to_30d", "30d_to_90d", "gte_90d", "unknown"})
@@ -698,7 +698,7 @@ DESKTOP_FEATURE_AREAS = DESKTOP_SETTINGS_AREAS | {
     "voice_conversation", "voice_dictation", "voice_read_aloud_on", "voice_read_aloud_played",
     "voice_wake_word_fired", "voice_wake_word_on",
     # full pages (APP_ROUTES in apps/desktop/src/app/routes.ts, plus contributed plugin pages)
-    "agents", "artifacts", "capabilities", "command_center", "cron", "extension_page", "kanban", "messaging",
+    "agents", "artifacts", "capabilities", "command_center", "cron", "extension_page", "messaging",
     "profiles", "session_import", "starmap", "webhooks",
     "other",
 }
@@ -1735,7 +1735,7 @@ def count_bucket(count: int) -> str:
 
 _TOOL_CATEGORY_EXACT = {
     **{category: category for category in TOOL_CATEGORIES},
-    "clarify": "planning", "kanban": "planning", "todo": "planning", "session_search": "memory",
+    "clarify": "planning", "todo": "planning", "session_search": "memory",
     "cronjob": "scheduler", "skills": "skill", "x_search": "web",
 }
 _TOOL_CATEGORY_PREFIXES = (

@@ -1,7 +1,7 @@
 """Whether a Hermes turn started this process.
 
-A ``hermes chat -q`` a person typed is their own request; one a Hermes turn ran (a Kanban wake's
-terminal command, a background process, a delegate, a Kanban worker) is not, even though it is the
+A ``hermes chat -q`` a person typed is their own request; one a Hermes turn ran (a background
+process's terminal command, a delegate) is not, even though it is the
 same command line. The terminal tool stamps :data:`TURN_LINEAGE_ENV` on every command it runs, and a
 ``-q`` submission carries the answer to the gateway (``hermes_launched``), so the approval gate
 treats that turn like the one that started it (``approval.gate``: no remote repository writes
@@ -20,9 +20,9 @@ from collections.abc import Mapping
 from agent.delegation_context import DELEGATED_CHILD_ENV_MARKER
 
 TURN_LINEAGE_ENV = "HERMES_TURN_LINEAGE"
-# Set only on processes Hermes spawns for its own work: the terminal tool's commands, a delegate's
-# descendants, a Kanban worker.
-_LINEAGE_MARKERS = (TURN_LINEAGE_ENV, DELEGATED_CHILD_ENV_MARKER, "HERMES_KANBAN_TASK")
+# Set only on processes Hermes spawns for its own work: the terminal tool's commands and a
+# delegate's descendants.
+_LINEAGE_MARKERS = (TURN_LINEAGE_ENV, DELEGATED_CHILD_ENV_MARKER)
 
 
 def mark_turn_child_env(env: dict[str, str]) -> dict[str, str]:

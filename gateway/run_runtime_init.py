@@ -145,7 +145,6 @@ class GatewayRuntimeInitMixin:
         # host's primary map is always the default profile, even when a named profile launched
         # the process (that launcher is a secondary adapter owner).
         launch = self._active_profile_name()
-        self._kanban_notifier_profile = launch
         self._primary_profile_name = (
             "default" if getattr(self.config, "multiplex_profiles", False) else launch
         )

@@ -68,7 +68,7 @@ def session_owned_by_profile(config: Any, profile: Optional[str], session_id: An
     profile's ``state.db`` under its own home and carry that profile's stamp (a NULL legacy stamp
     belongs to the store's own profile — the same rule the dashboard's session routes apply). An
     unserved profile, a missing row, a row stamped for another profile, or an unreadable store all
-    fail closed. Shared by the Kanban notifier and the background-process wake path.
+    fail closed. Shared by the background-process wake path.
     """
     from pathlib import Path
     if not session_id or not profile:
@@ -152,14 +152,14 @@ async def deliver_wake(adapter: Any, *, text: str, session_id: str = "", source:
             from persistence.core.errors import AuthorityRefusal
             category = {"notification_category": notification_category} if notification_category != "result" else {}
             try:
-                if await admit_route_wake(runner, adapter, source, text, "kanban-wake",
+                if await admit_route_wake(runner, adapter, source, text, "process_notification",
                                           category | _local_receipt(source, display_text)):
                     return  # committed to the session FIFO: never interrupts the admitted turn
             except AuthorityRefusal as exc:
                 raise WakeNotAccepted(str(exc), reason=exc.reason) from exc
         synth_event = MessageEvent(text=text, message_type=MessageType.TEXT, source=source, internal=True,
                                    metadata={"notification_category": notification_category})
-        synth_event.set_turn_origin("kanban_wake")
+        synth_event.set_turn_origin("process_notification")
         await admit_internal_event(adapter, synth_event)
         return
     if not session_id:

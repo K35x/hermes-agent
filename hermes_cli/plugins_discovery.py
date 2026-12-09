@@ -219,8 +219,8 @@ def resolve_manifest_winners(manifests: list[PluginManifest]) -> dict[str, Plugi
     """Later sources win on key collision (project > user > bundled): a same-named copy under
     ``~/.hermes/plugins/<name>`` is the documented way to override a bundled plugin, and is logged. A flat
     user/project manifest that claims a bundled key from a *differently named* directory is an impostor, not
-    an override (``impostor_dir/plugin.yaml`` with ``name: kanban``): it is skipped with a warning so
-    ``hermes plugins enable kanban`` never activates unrelated code under the bundled name."""
+    an override: it is skipped with a warning so ``hermes plugins enable <name>`` never activates
+    unrelated code under a bundled name."""
     winners: dict[str, PluginManifest] = {}
     for manifest in manifests:
         key = manifest_key(manifest)

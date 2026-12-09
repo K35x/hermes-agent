@@ -215,32 +215,6 @@ def test_reservation_survives_a_clock_step_on_macos(tmp_path, stale_psutil_boot_
 
 @pytest.mark.platforms("macos")
 @pytest.mark.parametrize('drift', [5.0, -5.0])
-def test_process_fingerprints_survive_a_clock_step_on_macos(stale_psutil_boot_reference, drift):
-    """KB-6 beyond worker birth: the Kanban submitter fingerprint (``_process_fingerprint`` via
-    ``get_process_start_time``; ``_watch_submitter`` exits on a mismatch), the delegation
-    ``owner_started_at`` and the spawn ledger's ``_pid_alive_matches`` read the same live process
-    the same way before and after a clock step."""
-    from gateway.status import get_process_start_time
-    from hermes_cli.kanban_db_dispatch import _pid_recycled, _process_fingerprint
-    from hermes_cli.process_identity import _pid_alive_matches, _process_create_time
-    process = subprocess.Popen([sys.executable, '-c', 'import sys; sys.stdin.read()'], stdin=subprocess.PIPE,
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        start, fingerprint, create = (get_process_start_time(process.pid), _process_fingerprint(process.pid),
-                                      _process_create_time(process.pid))
-        stale_psutil_boot_reference(drift)
-        assert abs(psutil.Process(process.pid).create_time() - create) >= 4  # the step is real
-        assert get_process_start_time(process.pid) == start
-        assert _process_fingerprint(process.pid) == fingerprint and not _pid_recycled(process.pid, fingerprint)
-        assert _pid_alive_matches(process.pid, create, strict=True) is True
-        assert _pid_alive_matches(process.pid, create) is True
-    finally:
-        process.stdin.close()
-        process.wait(timeout=5)
-
-
-
-@pytest.mark.platforms("linux")
 def test_reservation_survives_a_boot_time_reanchor_on_linux(tmp_path, monkeypatch):
     """KB-12: Linux psutil's ``create_time()`` adds the ``/proc/stat`` btime it re-reads on every
     call, and WSL2 re-anchors btime after host sleep, so the owner read a live worker's birth

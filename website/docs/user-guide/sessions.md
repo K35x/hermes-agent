@@ -115,7 +115,6 @@ Each session is tagged with its source platform:
 | Source | Description |
 |--------|-------------|
 | `cli` | Interactive CLI (`hermes` or `hermes chat`) |
-| `oneshot` | Finite non-interactive runs: `hermes chat --oneshot -q`, `-Q`, `hermes -z`, and `-q` on non-TTY stdio. Hidden from the TUI, Desktop and dashboard session pickers (like `kanban` and `tool`), even when launched from inside a TUI or Desktop session — the run inherits that transport's environment but is not that conversation. Still counts as CLI history: `hermes -c` / `--resume latest` continue the last one-shot, and `hermes sessions list --all` (or `--source oneshot`) shows it. An explicit `--source <tag>` always wins (`hermes chat -q --source tui` is stored as `tui`). |
 | `telegram` | Telegram messenger |
 | `discord` | Discord server/DM |
 | `slack` | Slack workspace |
@@ -137,7 +136,6 @@ Each session is tagged with its source platform:
 | `acp` | ACP editor integration |
 | `cron` | Scheduled cron jobs |
 | `batch` | Batch processing runs |
-| `kanban` | Kanban dispatcher workers (read on the board, hidden from session pickers) |
 | `tool` | Third-party integrations (`--source tool`), hidden from session pickers |
 
 A session compressed mid-conversation continues under the same source: the compression child of a `--source tool` or `oneshot` run is tagged the same way, so it inherits the same picker visibility.
@@ -374,11 +372,9 @@ hermes sessions list --source telegram
 # Show more sessions
 hermes sessions list --limit 50
 
-# Show every source (cron, webhook, push, kanban, tool, one-shot) and sessions with no messages
 hermes sessions list --all
 ```
 
-The list holds the conversations you resume: one row per thread, ranked by its last message. A thread that was compressed shows once, under the id of its live continuation (the one `hermes --resume` continues) and the title of the most recent part of the thread that has one. Subagent runs never appear here. Cron, webhook, push, kanban, tool and one-shot runs and empty sessions stay out unless you pass `--all` (or name a `--source`).
 
 When more sessions exist than `--limit` allows, the listing ends with a `… more not shown (use --limit N to see more)` footer, so a capped page is never mistaken for the full list.
 
@@ -911,7 +907,6 @@ did not apply. The self-service conversion is:
 # stop every process using the profile's store first (gateway, dashboard, CLIs, cron)
 hermes sessions set-journal-mode delete     # WAL -> rollback journal
 hermes sessions set-journal-mode wal        # back to WAL
-hermes sessions set-journal-mode delete --db ~/.hermes/kanban.db   # another Hermes store
 ```
 
 The command refuses — naming each PID and command — while any process still
@@ -1250,11 +1245,9 @@ retention window. The same holds for a conversation that compression split into
 several sessions: its older segments are kept while any later segment is, and
 are pruned together with it once the whole conversation qualifies.
 
-**Stale open sessions from automation.** Some producers — cron jobs, kanban
 workers, subagents, one-shot CLI runs — can die without ever marking their
 session ended, and pruning only deletes *ended* rows. To keep those from
 accumulating forever, each auto-prune pass also *closes* open sessions from
-those state-owned sources (`cli`, `cron`, `kanban`, `acp`, `api_server`,
 `subagent`, `tool`, plus the `recovered` placeholders that
 `hermes sessions recover` synthesizes for orphaned messages) whose last
 activity is older than `retention_days`
@@ -1264,7 +1257,6 @@ deleted by a *later* pass after a further full retention window. Messaging
 platform sessions (Telegram, Discord, …), TUI/desktop sessions, pinned
 sessions, and sessions with a live turn or compression in progress are
 never closed by this sweep. One exception deletes rather than closes: an
-open row of a fire-driven source (`cron`, `kanban`, `subagent`, `tool`,
 `recovered`) that is untitled, holds no messages, and has been idle for at
 least 24 hours holds nothing to resume, so startup maintenance deletes it
 outright (never a `cli`, `api_server` or `acp` row, which may be a live

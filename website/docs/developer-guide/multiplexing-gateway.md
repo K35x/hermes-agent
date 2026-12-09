@@ -124,7 +124,7 @@ The scope, the home override, the secret scope and the terminal policy are one
 immutable value, `hermes_scope.ScopeState`, in a single contextvar. The scope is
 `hermes_scope.Scope(tenant, agent, actor, owner=, can_administer=)`:
 
-- `actor` is `Principal(id)` (a person) or `System(reason)` (cron, kanban,
+- `actor` is `Principal(id)` (a person) or `System(reason)` (cron,
   housekeeping).
 - `owner` is the agent's one owner: a `Principal` for a personal agent or a
   `Group` for a shared one. Other people may use a personal agent when its owner
@@ -216,7 +216,7 @@ process environment (`#88441`).
 
 `hermes_constants.py` holds a context-local override consulted by
 `get_hermes_home()` before the `HERMES_HOME` env var. Everything that resolves
-paths through it — config, `state.db`, skills, memory, SOUL, sessions, kanban,
+paths through it — config, `state.db`, skills, memory, SOUL, sessions,
 goals, plugin discovery, MCP startup — follows the active profile
 automatically. `get_process_hermes_home()` exists for the few machine-level
 assets that must not follow the override. `hermes_home_key()` gives

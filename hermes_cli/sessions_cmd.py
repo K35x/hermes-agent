@@ -335,7 +335,7 @@ def _default_exclude(args):
 
 # Sources nobody types into: a cron tick writes a row every run (most stay empty), webhook and push
 # deliveries one each. They buried the conversations you resume, so the human list leaves them out.
-_AUTOMATED_SOURCES = ("cron", "webhook", "push", "kanban", "tool", "oneshot")
+_AUTOMATED_SOURCES = ("cron", "webhook", "push", "tool", "oneshot")
 
 
 def _listing_scope(args) -> dict:

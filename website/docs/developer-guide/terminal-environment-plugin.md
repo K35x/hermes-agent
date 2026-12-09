@@ -325,7 +325,7 @@ missing one and its events stay queued for it.
 **Refused in a hosted scope.** Tools with no sandbox route yet fail closed
 before any setup, file or process (`tools/context.py`): the
 browser tools, computer use and desktop UI, image/video generation, text to
-speech, skills, cron jobs and their scripts, delegation, kanban, catalog and
+speech, skills, cron jobs and their scripts, delegation, catalog and
 connection management, onboarding, and every MCP server from the profile's
 config (stdio servers are never started). So are the paths outside the tool
 registry that would act on the host: checkpoints and rollback, inline skill

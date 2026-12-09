@@ -257,14 +257,14 @@ def _flush_one_shot_session_store(cli) -> None:
     """Durably flush + finalize the one-shot session row before exit (idempotent, best-effort).
 
     One-shot runs get a single turn, so nothing retries a transiently-failed transcript
-    flush, closes the session row, or drains token deltas the kanban ``os._exit(0)``
+    flush, closes the session row, or drains token deltas the hard ``os._exit(0)``
     path skips. Handed-off sessions are left alone.
 
     - a turn whose in-loop ``_flush_messages_to_session_db`` failed under write-lock contention (e.g. a busy
     multiplex gateway sharing state.db) was silently lost — the reply reached stdout and agent.log but the
     resumed session's stored history never changed (#88583); - the resumed/created titled session row was
     left dangling open (``ended_at``/``end_reason`` NULL) on every one-shot exit; - queued async
-    token-accounting deltas relied on interpreter-exit hooks, which the kanban SIGTERM path's
+    token-accounting deltas relied on interpreter-exit hooks, which the SIGTERM hard-exit path's
     ``os._exit(0)`` skips entirely.
     Idempotent and best-effort: ``_persist_session`` dedupes via the per-message ``_DB_PERSISTED_MARKER``
     stamps (already-written turns are not re-written) and ``end_session`` no-ops on an already-ended row.
@@ -352,7 +352,7 @@ def _finalize_single_query(cli) -> None:
        row is recoverable (session_recovery reaps stale rows), a wedged lease
        is not.
     2. **Ownership handoff** — release the active-session lease. Every turn of
-       the run (main turn, kanban goal loop, notify-completion follow-ups) has
+       the run (main turn, notify-completion follow-ups) has
        finished and the success path has no session-owned writes left, so a
        waiting delivery may acquire and resume the session immediately:
        releasing only at process exit let an alive-but-idle one-shot refuse

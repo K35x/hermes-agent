@@ -580,10 +580,10 @@ def snapshot_automation(authority, adapter, event, identity):
 
 
 # The producers whose admission identity (a JSON list ``[type, producer id, incarnation]``: a
-# process-registry ``producer_identity``, or a Kanban ``route_wake_identity``) names the turn's ``turn_origin()``.
+# process-registry ``producer_identity``, or a ``route_wake_identity``) names the turn's ``turn_origin()``.
 _IDENTITY_ORIGINS = {'async_delegation': 'delegation_result', 'completion': 'process_notification',
                      'watch_match': 'process_notification', 'watch_disabled': 'process_notification',
-                     'heartbeat': 'process_notification', 'kanban-wake': 'kanban_wake'}
+                     'heartbeat': 'process_notification'}
 
 
 def _identity_origin(descriptor):
@@ -765,7 +765,7 @@ async def admit_automation(authority, adapter, event, identity, replaces=None, f
                                after=partial(authority._schedule_admitted, ref))
 
 
-_ROUTE_WAKE_PRODUCERS = frozenset({'kanban-wake', 'loop-tick'})
+_ROUTE_WAKE_PRODUCERS = frozenset({'loop-tick'})
 
 
 def route_owner_lock(runner, session_id):
@@ -957,7 +957,7 @@ def route_wake_identity(runner, source, producer, request_id=None) -> str:
 
 async def admit_route_wake(runner, adapter, source, text, producer, metadata=None, *, request_id=None, replay=None,
                            heartbeat_session_id=None):
-    """Commit a producer wake (Kanban push wake, /loop tick) for ``source``'s route into the
+    """Commit a producer wake (a /loop tick) for ``source``'s route into the
     authority FIFO, like heartbeats and process completions, instead of a classic turn that
     interrupts or races the admitted one. ``False`` when no authority serves the scope or the
     route holds no committed human turn to borrow provenance from: the caller keeps the adapter

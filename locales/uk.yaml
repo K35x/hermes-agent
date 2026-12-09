@@ -222,51 +222,6 @@ gateway:
   insights:
     invalid_days: "Недійсне значення --days: {value}"
     error: "Помилка при формуванні аналітики: {error}"
-  kanban:
-    error_prefix: "⚠ помилка kanban: {error}"
-    subscribed_suffix: "(підписано — ви отримаєте сповіщення, коли {task_id} завершиться або буде заблоковано)"
-    truncated_suffix: "… (скорочено; використовуйте `hermes kanban …` у терміналі для повного виводу)"
-    no_output: "(немає виводу)"
-    wake:
-      completed: "completed"
-      gave_up: "gave up (retries exhausted)"
-      crashed: "crashed (worker exited); dispatcher will retry"
-      timed_out: "timed out; dispatcher will retry"
-      blocked: "blocked; needs attention"
-      review_requested: "handed off for review; the implementation is done"
-      changes_requested: "review requested changes (BLOCK); implementation is not approved"
-      block_loop_detected: "routed to triage after repeated blocks; orchestration attention needed"
-      status_default: "status changed"
-      status_joiner: ", "
-      message: "[kanban] Task {task_id} {status}.\nTitle: {title}\nAssignee: @{assignee}\nBoard: {board}\n\nCheck the result or decide the next step."
-      handoff: "Result: {summary}"
-      review_detail: "Review feedback: {reason}\nInspect the existing card and its current review run; return work to the same implementation task. Do not treat this BLOCK as approval and do not create a duplicate task."
-      guidance: "This is an automatic task-status notification, not a request to decompose the task again. Inspect the current board before creating follow-up tasks; do not recreate tasks or graphs that already exist."
-    ping:
-      completed: "✔ {head} виконано — {title}{handoff}"
-      review_requested: "👀 {head} готово до рев'ю — {title}{handoff}"
-      changes_default_reason: "рев'юер вимагає змін"
-      reviewer_suffix: " — рев'юер @{reviewer}"
-      implementer_suffix: " → виконавець @{implementer}"
-      changes_requested: "🛑 {board_tag}Kanban {task_id}: рев'ю вимагає змін/BLOCK: {reason}{provenance}"
-      triage: "🛑 {head} передано в TRIAGE — {why}{recurrences}{reason}"
-      triage_decision: "потрібне рішення людини"
-      triage_attention: "потребує уваги оркестрації"
-      triage_recurrences: " (заблоковано {value}x з тієї ж причини)"
-      reason_suffix: ": {value}"
-      failed_n_times: "{count} збоїв поспіль"
-      kept_failing: "постійні збої"
-      last_error: " (останній: {value})"
-      gave_up: "⛔ {head} тепер заблоковано: {count}{last}. Усуньте причину, потім `hermes kanban unblock {task_id}` (або `hermes kanban reassign {task_id}`). Журнали: `hermes kanban log {task_id}`."
-      limit_minutes: "ліміт у {minutes} хвилин"
-      limit_generic: "ліміт часу"
-      timed_out: "⏱ {head}: перевищено {span}, роботу зупинено; спробу буде повторено автоматично."
-      blocked: "⏸ {head} заблоковано{reason}"
-      crashed: "✖ {head} — воркер несподівано зупинився; спробу буде повторено автоматично."
-      status: "🔄 {head} → {status}"
-      board_tag: "[{board}] "
-      assignee_tag: "@{assignee} "
-      head: "{board_tag}{assignee_tag}Kanban {task_id}"
   personality:
     none_configured: "У `{path}/config.yaml` не налаштовано жодної особистості"
     header: "🎭 **Доступні особистості**\n"
@@ -792,7 +747,7 @@ gateway:
     not_paused: "Hermes не був на паузі."
     reason_suffix: " (причина: {reason})"
     already_paused: "⏸️ Hermes уже на паузі{suffix}. Скористайтеся `/pause off`, щоб відновити."
-    paused: "⏸️ Пауза{suffix}. Нові завдання cron, kanban і шлюзу призупинено; вже розпочата робота завершується як звичайно. Скористайтеся `/pause off`, щоб відновити."
+    paused: "⏸️ Пауза{suffix}. Нові завдання cron і шлюзу призупинено; вже розпочата робота завершується як звичайно. Скористайтеся `/pause off`, щоб відновити."
   queue:
     usage: "Використання: /queue <prompt>"
     queued: "Поставлено в чергу на наступний хід."
@@ -835,7 +790,7 @@ gateway:
     ack_generate: "Генерую AGENTS.md за результатами сканування проєкту…"
   moa:
     prepare_failed: "Не вдалося підготувати хід MoA."
-    managed_session: "/moa недоступна в цьому сеансі: сеанси в безпечному режимі, без конфігурації, kanban і з керованим воркером виконують кожен хід на власній моделі. Надішліть запит без /moa."
+    managed_session: "/moa недоступна в цьому сеансі: сеанси в безпечному режимі, без конфігурації і з керованим воркером виконують кожен хід на власній моделі. Надішліть запит без /moa."
   quick_command:
     no_output: "Команда не повернула виводу."
     timed_out: "Час очікування швидкої команди минув (30 с)."
@@ -1656,8 +1611,6 @@ slash:
     description: "Налаштувати автоматизацію за шаблоном blueprint"
   curator:
     description: "Фонове обслуговування навичок (status, run, pin, archive, list-archived)"
-  kanban:
-    description: "Дошка спільної роботи для кількох профілів (завдання, зв'язки, коментарі)"
   reload:
     description: "Перезавантажити .env, MCP-сервери (mcp) або навички (skills)"
   browser:
@@ -2038,7 +1991,6 @@ cli:
     tip_reset_new_session: "Порада: `/reset` одразу починає новий сеанс."
   single_query:
     query_label: "Запит:"
-    kanban_run_reclaimed: "kanban: запуск цього воркера було відкликано ще до початку; вихід"
   shared:
     cancel: "Скасувати"
     back: "← Назад"
@@ -2466,7 +2418,6 @@ cli:
     session_not_found: "Сеанс не знайдено: {session_id}"
     compressed_into: "Сеанс {session_id} було стиснуто в {descendant}; відновлюємо нащадок із вашою стенограмою."
     cannot_resume: "Не вдалося відновити сеанс: {error}"
-    kanban_owned: "⛔ Сесія {session_id} — це стенограма Kanban-воркера. Її відновлення тут створило б пишучого, якого Kanban-дошка не може спостерігати чи контролювати — замість цього повторіть спробу або розблокуйте картку на дошці, щоб dispatcher володів наступним запуском."
     cannot_resume_prefix: "Не вдалося відновити сеанс:"
     resumed_session: "↻ Сеанс відновлено"
     counts_one: "({count} повідомлення користувача, усього повідомлень: {total})"
@@ -2978,8 +2929,6 @@ cli:
       failed: "Не вдалося виконати команду cron blueprint: {error}"
     curator:
       failed: "(._.) куратор: {error}"
-    kanban:
-      failed: "(._.) помилка kanban: {error}"
     memory:
       unknown_subcommand: "Невідома підкоманда /memory. Доступні: pending, approve <id>, reject <id>, approval <on|off>."
     learn:
@@ -3848,7 +3797,6 @@ tips:
   t292: "/topic у приватних чатах Telegram вмикає режим багатосеансових тем, керованих користувачем — /topic <id> відновлює минулі сеанси прямо там."
   t293: "/approve session|always виконує очікувану небезпечну команду з вибраним вами обсягом довіри; /deny відхиляє її."
   t294: "/restart плавно перезапускає шлюз, дочекавшись завершення активних запусків, а потім повідомляє того, хто його запросив, коли все знову працює."
-  t295: "/kanban boards switch <slug> змінює активну дошку Kanban серед кількох проєктів прямо з чату."
   t296: "/reload перечитує ~/.hermes/.env у запущений сеанс — підхопіть нові API-ключі без перезапуску."
   t297: "cronjob із no_agent=True запускає скрипт за розкладом і надсилає його stdout напряму — нуль токенів, нуль LLM."
   t298: "Порожній stdout cron-скрипта означає тихий тік — нічого не доставляється, ідеально для сторожових перевірок порогів."

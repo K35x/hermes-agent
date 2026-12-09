@@ -13,14 +13,11 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from hermes_cli.gateway_runtime import GatewayDiscovery
 
-# Launch policy travels in session.create, not into daemon-wide defaults. That includes the Kanban
-# board `hermes --tui` pins at launch (_pin_kanban_board_env): a daemon started from here would
-# otherwise resolve every later chat's, Desktop window's and cron job's board to this terminal's
-# launch-time board instead of the profile's `kanban/current`.
+# Launch policy travels in session.create, not into daemon-wide defaults.
 CLIENT_LAUNCH_ENV = (
     "HERMES_MODEL", "HERMES_INFERENCE_MODEL", "HERMES_TUI_PROVIDER", "HERMES_INFERENCE_PROVIDER",
     "HERMES_TUI_TOOLSETS", "HERMES_TUI_SKILLS", "HERMES_CWD", "TERMINAL_CWD", "HERMES_YOLO",
-    "HERMES_ACCEPT_HOOKS", "HERMES_TUI_CHECKPOINTS", "HERMES_TUI_PASS_SESSION_ID", "HERMES_KANBAN_BOARD",
+    "HERMES_ACCEPT_HOOKS", "HERMES_TUI_CHECKPOINTS", "HERMES_TUI_PASS_SESSION_ID",
     "HERMES_TUI_CLIENT_ENV",
 )
 # A plain attach only asks the control socket; it never waits for a start.

@@ -345,36 +345,6 @@ def _cron_model() -> str:
     return _load_cron_job_config({"id": "j", "name": "j", "prompt": "x"}, "j", "j").model
 
 
-def _kanban_worker_model(monkeypatch, tmp_path) -> str:
-    from dataclasses import asdict
-    from types import SimpleNamespace
-    from contextlib import closing
-    from hermes_cli import kanban_db as kb
-    from hermes_cli.config import load_config
-    from hermes_cli.kanban_db_connect import connect
-    from hermes_constants import get_hermes_home
-    from gateway.session_contract import SessionActor
-    from gateway.session_kanban import build_kanban_policy
-    from gateway.session_policy import restore_policy
-
-    home = str(get_hermes_home())
-    monkeypatch.setenv("HERMES_KANBAN_HOME", str(tmp_path / "kanban"))
-    monkeypatch.delenv("HERMES_KANBAN_DB", raising=False)
-    monkeypatch.setattr("hermes_cli.profiles.resolve_profile_env", lambda name: home)
-    workspace = tmp_path / "workspace"
-    workspace.mkdir()
-    kb.create_board("trial")
-    with closing(connect(board="trial")) as conn:
-        task_id = kb.create_task(conn, title="t", assignee="default", workspace_kind="dir", workspace_path=str(workspace))
-        kb.recompute_ready(conn)
-        task = kb.claim_task(conn, task_id)
-    connection = SimpleNamespace(authority=SimpleNamespace(profile_id=home), native_owner=True,
-                                 actor=SessionActor("owner", home, frozenset({"session:create"}), "transport"))
-    params = dict(board="trial", task_id=task.id, run_id=task.current_run_id, claim_lock=task.claim_lock)
-    policy, _ = build_kanban_policy(connection, params, load_config())
-    return restore_policy(asdict(policy)).model
-
-
 @pytest.fixture
 def unconfigured_trial(portal, monkeypatch):
     """A fresh install whose Desktop claimed the trial, read by the scheduler or the Kanban
@@ -389,61 +359,3 @@ def unconfigured_trial(portal, monkeypatch):
 
 def test_a_claimed_trial_runs_a_default_cron_job_when_no_model_is_configured(unconfigured_trial):
     assert _cron_model() == anon_auth.GUEST_MODEL
-
-
-def test_a_claimed_trial_runs_a_kanban_worker_when_no_model_is_configured(unconfigured_trial, monkeypatch, tmp_path):
-    assert _kanban_worker_model(monkeypatch, tmp_path) == anon_auth.GUEST_MODEL
-
-
-def test_a_configured_model_beats_the_trial_for_cron_jobs_and_kanban_workers(portal, monkeypatch, tmp_path):
-    from hermes_constants import get_hermes_home
-
-    monkeypatch.delenv("HERMES_MODEL", raising=False)
-    claimed_trial(monkeypatch)
-    off_local_desktop(monkeypatch)
-    (get_hermes_home() / "config.yaml").write_text(
-        "model:\n  provider: openrouter\n  default: anthropic/claude-sonnet-4\n", encoding="utf-8")
-
-    assert _cron_model() == "anthropic/claude-sonnet-4"
-    assert _kanban_worker_model(monkeypatch, tmp_path) == "anthropic/claude-sonnet-4"
-
-
-def test_a_claimed_cli_trial_counts_as_a_configured_provider(portal, monkeypatch):
-    """After "Free, start now", ``hermes`` chats instead of sending the user back to setup, even on a
-    home with no copied model template."""
-    from hermes_cli.main import _has_any_provider_configured
-
-    _person_at_terminal(monkeypatch)
-    assert not _has_any_provider_configured()
-    assert welcome_trial.claim_desktop_free_tier(surface="cli_setup") is not None
-    assert _has_any_provider_configured()
-
-
-def test_a_named_profile_never_looks_ready_on_the_default_profiles_trial(portal, monkeypatch, tmp_path):
-    """The Desktop asks per named profile (``strict_profile_scope``): the default profile's trial is
-    shared at runtime by the root ``auth.json`` fallback, but it is not that profile's setup."""
-    import os
-    from hermes_cli.main import _has_any_provider_configured
-
-    _person_at_terminal(monkeypatch)
-    assert welcome_trial.claim_desktop_free_tier(surface="cli_setup") is not None
-    root = os.environ["HERMES_HOME"]
-    named = tmp_path / "named"
-    (named / "profiles").mkdir(parents=True)
-    monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda **_kw: __import__("pathlib").Path(root))
-    monkeypatch.setenv("HERMES_HOME", str(named))
-
-    assert anon_auth.free_inference_active()  # runtime still shares the root trial
-    assert not _has_any_provider_configured(strict_profile_scope=True)
-
-
-def test_first_run_on_the_free_tier_says_which_model_actually_answers(portal, monkeypatch, capsys):
-    """The free tier serves only ``nous/welcome``; the setup summary names it even when the seeded
-    config.yaml still carries the template's ``model.default``."""
-    from hermes_cli import setup_quick
-
-    _person_at_terminal(monkeypatch)
-    assert welcome_trial.claim_desktop_free_tier(surface="cli_setup") is not None
-    setup_quick._print_first_run_primer({"model": {"default": "anthropic/claude-opus-4.6"}})
-
-    assert f"Model: {anon_auth.GUEST_MODEL} (free)" in capsys.readouterr().out

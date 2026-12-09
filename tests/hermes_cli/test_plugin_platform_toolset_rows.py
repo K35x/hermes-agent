@@ -36,25 +36,32 @@ def _fresh_warning_latch():
     tc._warned_invalid_platform_toolsets.clear()
 
 
+def _resolve_saved_platform_rows():
+    from hermes_cli.config import load_config
+    from tools.toolsets import _get_platform_tools
+
+    config = load_config()
+    for platform in (config.get("platform_toolsets") or {}):
+        _get_platform_tools(config, platform, include_default_mcp_servers=False)
+
+
 def test_seeded_plugin_platform_rows_log_nothing_on_schema_build(caplog):
     """The kanban gate runs on every schema build and skills scan and resolves every saved row."""
     from hermes_constants import get_hermes_home
-    from tools.kanban_tools import _profile_has_kanban_toolset
 
     _write_config(get_hermes_home(), _SEEDED_ROWS)
     with caplog.at_level(logging.WARNING, logger="hermes_cli.tools_config"):
-        _profile_has_kanban_toolset()
+        _resolve_saved_platform_rows()
 
     assert _toolset_errors(caplog) == []
 
 
 def test_invalid_plugin_platform_row_still_warns(caplog):
     from hermes_constants import get_hermes_home
-    from tools.kanban_tools import _profile_has_kanban_toolset
 
     _write_config(get_hermes_home(), {"cli": ["hermes-cli"], "teams": ["hermes-tems"]})
     with caplog.at_level(logging.WARNING, logger="hermes_cli.tools_config"):
-        _profile_has_kanban_toolset()
+        _resolve_saved_platform_rows()
 
     errors = _toolset_errors(caplog)
     assert len(errors) == 1 and "'teams'" in errors[0] and "hermes-tems" in errors[0], errors

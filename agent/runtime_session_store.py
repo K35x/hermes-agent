@@ -22,7 +22,7 @@ from hermes_dir_acl import make_user_dir
 logger = logging.getLogger(__name__)
 
 # How long, from its first attempt, a journal entry may keep being resent while the owner stays
-# silent. Same value as ``OWNER_WAIT_S`` in ``hermes_cli.kanban_worker_client`` (the submitter's
+# silent. Same value a worker submitter waits for its owner's acknowledgement before
 # silence threshold), repeated because that module is a bootstrap entry point the agent
 # package must not import; the two clocks start at different moments.
 RECEIPT_RECOVERY_S = 180.0

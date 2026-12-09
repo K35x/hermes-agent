@@ -1,4 +1,4 @@
-"""One launch's hook consent and Kanban/terminal pins never reach the auto-started shared daemon."""
+"""One launch's hook consent and terminal pins never reach the auto-started shared daemon."""
 import json
 import os
 from pathlib import Path
@@ -11,15 +11,14 @@ import pytest
 from tests.waiting import wait_until
 
 # Every launch-scoped value a client process may hold when it auto-starts the shared daemon
-# (SWEEP_daemon-launch-env.md): consent, Kanban worker pins, the launching turn's session identity,
+# (SWEEP_daemon-launch-env.md): consent, the launching turn's session identity,
 # human-presence and one-shot markers, a bot-to-bot turn author, a terminal's systemd markers, and the
 # launchd/external-supervisor markers every process below a service-managed gateway inherits.
 SUPERVISOR_LEAKS = {'XPC_SERVICE_NAME': 'ai.hermes.gateway', 'LAUNCHD_SOCKET': '/tmp/launchd-x/Listeners',
                     'HERMES_LAUNCHD_LABEL': 'ai.hermes.gateway', 'HERMES_GATEWAY_EXTERNAL_SUPERVISOR': '1',
                     'HERMES_SUPERVISED_CHILD': '1'}
 PIN = 'HERMES_GATEWAY_PROFILE_PIN'
-LEAKS = {**SUPERVISOR_LEAKS, 'HERMES_ACCEPT_HOOKS': '1', 'HERMES_KANBAN_TASK': 't_1', 'HERMES_KANBAN_BOARD': 'other',
-         'HERMES_KANBAN_DB': '/x/kanban.db', 'HERMES_SESSION_SOURCE': 'kanban', 'TERMINAL_CWD': '/x',
+LEAKS = {**SUPERVISOR_LEAKS, 'HERMES_ACCEPT_HOOKS': '1', 'HERMES_SESSION_SOURCE': 'tool', 'TERMINAL_CWD': '/x',
          'HERMES_TENANT': 'acme', 'HERMES_SESSION_SOURCE_EXPLICIT': '1', 'HERMES_TURN_AUTHOR': '{"handle":"x"}',
          'HERMES_INTERACTIVE': '1', 'HERMES_GATEWAY_SESSION': '1', 'HERMES_SINGLE_QUERY_SESSION': '1',
          'HERMES_SESSION_ID': 'launching-turn', 'HERMES_SESSION_KEY': 'agent:main:tui:x',

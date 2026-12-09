@@ -63,11 +63,7 @@ def test_worker_hook_registration_follows_the_session_policy(tmp_path, monkeypat
     launch = {'cwd': str(tmp_path), 'model': 'm', 'provider': 'custom', 'base_url': 'http://127.0.0.1:9/v1'}
     register_worker_hooks(build_policy(launch, {'hooks': hooks}))
     register_worker_hooks(build_policy({**launch, 'accept_hooks': True}, {'hooks': hooks}))
-    kanban = build_policy(launch, {'hooks': hooks})
-    from dataclasses import replace
-    register_worker_hooks(replace(kanban, kanban_json=json.dumps({'accept_hooks': True})))
-    assert calls == [('shell', hooks, False), ('outbound', hooks), ('shell', hooks, True), ('outbound', hooks),
-                     ('shell', hooks, True), ('outbound', hooks)]
+    assert calls == [('shell', hooks, False), ('outbound', hooks), ('shell', hooks, True), ('outbound', hooks)]
     calls.clear()
     for bypass in ({'ignore_user_config': True}, {'safe_mode': True}):
         register_worker_hooks(_bypass_policy({**launch, **bypass, 'accept_hooks': True}, private_secrets={}))

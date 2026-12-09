@@ -455,7 +455,7 @@ canonical_method("clarify.lock", params=ClarifyLockParams, result=ClarifyLockRes
                      "locked); only a viewer attached to that session with session:respond may lock.")
 
 
-# ── cron / kanban / a2a producers ─────────────────────────────────────────────────────────────
+# ── cron / a2a producers ──────────────────────────────────────────────────────────────────────
 
 
 class CronRunParams(Params):
@@ -544,23 +544,6 @@ class InboxReadResult(Result):
 
 canonical_method("inbox.read", params=InboxReadParams, result=InboxReadResult,
                  doc="Mark one Inbox item read (or unread): the session's shared last_read_at watermark.")
-
-
-class KanbanRunParams(Params):
-    board: str
-    task_id: str
-    run_id: int
-    claim_lock: str
-    db: str | None = None
-
-
-class KanbanRunResult(Result):
-    session_id: str
-    receipt: AdmissionStatus
-
-
-canonical_method("kanban.run", params=KanbanRunParams, result=KanbanRunResult,
-                 doc="Native-owner only: admit the dispatcher's current claim on a kanban task.")
 
 
 class A2aForwardParams(Params):

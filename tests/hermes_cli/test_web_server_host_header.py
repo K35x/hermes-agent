@@ -140,42 +140,6 @@ class TestHostHeaderMiddleware:
 _DESKTOP_PORT = 52817  # an ephemeral port, as a packaged Desktop backend binds
 
 
-@pytest.mark.parametrize("host, origin, allowed", [
-    ("127.0.0.1:9119", "http://localhost:3999", False),   # a page on another local port
-    ("127.0.0.1:9119", "https://evil.example", False),    # a remote site
-    ("evil.example", "http://evil.example", False),       # DNS rebinding
-    ("127.0.0.1:9119", "http://127.0.0.1:9119", True),    # the dashboard itself
-    ("127.0.0.1:9119", None, True),                       # non-browser client
-])
-def test_plugin_websockets_run_the_core_host_origin_gate(monkeypatch, host, origin, allowed):
-    """HTTP middleware never sees a WebSocket upgrade, so plugin sockets need the gate the core
-    sockets run before accept. The kanban plugin's /events only checked the credential: a token
-    read by a page on another local port still opened it. PluginApiWebSocketGate runs the gate on
-    every /api/plugins/<name> socket, so the real kanban socket is covered without the plugin
-    opting in."""
-    from fastapi.testclient import TestClient
-    from starlette.websockets import WebSocketDisconnect
-
-    import hermes_cli.web_server as ws
-
-    assert "/api/plugins/kanban/events" in {getattr(r, "path", "") for r in ws.app.routes}
-    monkeypatch.setattr(ws.app.state, "bound_host", "127.0.0.1", raising=False)
-    monkeypatch.setattr(ws.app.state, "bound_port", 9119, raising=False)
-    monkeypatch.setattr(ws.app.state, "auth_required", False, raising=False)
-    client = TestClient(ws.app)
-
-    url = f"/api/plugins/kanban/events?token={ws._SESSION_TOKEN}"
-    headers = {"Host": host, **({"Origin": origin} if origin else {})}
-    if allowed:
-        with client.websocket_connect(url, headers=headers):
-            pass
-    else:
-        with pytest.raises(WebSocketDisconnect) as exc:
-            with client.websocket_connect(url, headers=headers):
-                pass
-        assert exc.value.code == 4403
-
-
 @pytest.mark.parametrize("path", ["socket", "raw", "raw-decorated"])
 def test_every_mounted_plugin_websocket_gets_the_gate(tmp_path, monkeypatch, path):
     """The gate is not in each plugin: a plugin that declares a socket and checks nothing itself is

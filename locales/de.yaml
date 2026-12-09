@@ -222,51 +222,6 @@ gateway:
   insights:
     invalid_days: "Ungültiger --days-Wert: {value}"
     error: "Fehler beim Erstellen der Auswertung: {error}"
-  kanban:
-    error_prefix: "⚠ Kanban-Fehler: {error}"
-    subscribed_suffix: "(abonniert — Sie werden benachrichtigt, wenn {task_id} abgeschlossen oder blockiert wird)"
-    truncated_suffix: "… (gekürzt; verwenden Sie `hermes kanban …` im Terminal für die vollständige Ausgabe)"
-    no_output: "(keine Ausgabe)"
-    wake:
-      completed: "completed"
-      gave_up: "gave up (retries exhausted)"
-      crashed: "crashed (worker exited); dispatcher will retry"
-      timed_out: "timed out; dispatcher will retry"
-      blocked: "blocked; needs attention"
-      review_requested: "handed off for review; the implementation is done"
-      changes_requested: "review requested changes (BLOCK); implementation is not approved"
-      block_loop_detected: "routed to triage after repeated blocks; orchestration attention needed"
-      status_default: "status changed"
-      status_joiner: ", "
-      message: "[kanban] Task {task_id} {status}.\nTitle: {title}\nAssignee: @{assignee}\nBoard: {board}\n\nCheck the result or decide the next step."
-      handoff: "Result: {summary}"
-      review_detail: "Review feedback: {reason}\nInspect the existing card and its current review run; return work to the same implementation task. Do not treat this BLOCK as approval and do not create a duplicate task."
-      guidance: "This is an automatic task-status notification, not a request to decompose the task again. Inspect the current board before creating follow-up tasks; do not recreate tasks or graphs that already exist."
-    ping:
-      completed: "✔ {head} erledigt — {title}{handoff}"
-      review_requested: "👀 {head} bereit zum Review — {title}{handoff}"
-      changes_default_reason: "Reviewer-Feedback erfordert Änderungen"
-      reviewer_suffix: " — Reviewer @{reviewer}"
-      implementer_suffix: " → Umsetzer @{implementer}"
-      changes_requested: "🛑 {board_tag}Kanban {task_id}: Review verlangt Änderungen/BLOCK: {reason}{provenance}"
-      triage: "🛑 {head} an TRIAGE weitergeleitet — {why}{recurrences}{reason}"
-      triage_decision: "braucht eine menschliche Entscheidung"
-      triage_attention: "zur Beachtung durch die Orchestrierung"
-      triage_recurrences: " ({value}x aus derselben Ursache blockiert)"
-      reason_suffix: ": {value}"
-      failed_n_times: "{count}-mal in Folge fehlgeschlagen"
-      kept_failing: "wiederholt fehlgeschlagen"
-      last_error: " (zuletzt: {value})"
-      gave_up: "⛔ {head} ist jetzt blockiert: {count}{last}. Beheben Sie die Ursache, dann `hermes kanban unblock {task_id}` (oder `hermes kanban reassign {task_id}`). Logs: `hermes kanban log {task_id}`."
-      limit_minutes: "das Limit von {minutes} Minuten"
-      limit_generic: "das Zeitlimit"
-      timed_out: "⏱ {head} hat {span} überschritten und wurde gestoppt; es wird automatisch erneut versucht."
-      blocked: "⏸ {head} blockiert{reason}"
-      crashed: "✖ {head} — der Worker wurde unerwartet beendet; es wird automatisch erneut versucht."
-      status: "🔄 {head} → {status}"
-      board_tag: "[{board}] "
-      assignee_tag: "@{assignee} "
-      head: "{board_tag}{assignee_tag}Kanban {task_id}"
   personality:
     none_configured: "Keine Persönlichkeiten in `{path}/config.yaml` konfiguriert"
     header: "🎭 **Verfügbare Persönlichkeiten**\n"
@@ -792,7 +747,7 @@ gateway:
     not_paused: "Hermes war nicht pausiert."
     reason_suffix: " (Grund: {reason})"
     already_paused: "⏸️ Hermes ist bereits pausiert{suffix}. Verwenden Sie `/pause off` zum Fortsetzen."
-    paused: "⏸️ Pausiert{suffix}. Neue Cron-/Kanban-/Gateway-Arbeit wird zurückgehalten; laufende Arbeit wird normal abgeschlossen. Verwenden Sie `/pause off` zum Fortsetzen."
+    paused: "⏸️ Pausiert{suffix}. Neue Cron-/ -/Gateway-Arbeit wird zurückgehalten; laufende Arbeit wird normal abgeschlossen. Verwenden Sie `/pause off` zum Fortsetzen."
   queue:
     usage: "Verwendung: /queue <prompt>"
     queued: "Für den nächsten Zug eingereiht."
@@ -835,7 +790,7 @@ gateway:
     ack_generate: "Erzeuge AGENTS.md anhand eines Projekt-Scans…"
   moa:
     prepare_failed: "MoA-Zug konnte nicht vorbereitet werden."
-    managed_session: "/moa ist in dieser Sitzung nicht verfügbar: Sitzungen im abgesicherten Modus, ohne Konfiguration, für Kanban und mit verwaltetem Worker führen jeden Turn auf ihrem eigenen Modell aus. Sende den Prompt ohne /moa."
+    managed_session: "/moa ist in dieser Sitzung nicht verfügbar: Sitzungen im abgesicherten Modus, ohne Konfiguration, für und mit verwaltetem Worker führen jeden Turn auf ihrem eigenen Modell aus. Sende den Prompt ohne /moa."
   quick_command:
     no_output: "Befehl hat keine Ausgabe zurückgegeben."
     timed_out: "Zeitüberschreitung beim Schnellbefehl (30s)."
@@ -1656,8 +1611,6 @@ slash:
     description: "Eine Automatisierung aus einer Blueprint-Vorlage einrichten"
   curator:
     description: "Skill-Pflege im Hintergrund (status, run, pin, archive, list-archived)"
-  kanban:
-    description: "Profilübergreifendes Kollaborations-Board (Aufgaben, Links, Kommentare)"
   reload:
     description: ".env, MCP-Server (mcp) oder Skills (skills) neu laden"
   browser:
@@ -2038,7 +1991,6 @@ cli:
     tip_reset_new_session: "Tipp: `/reset` startet sofort eine neue Sitzung."
   single_query:
     query_label: "Anfrage:"
-    kanban_run_reclaimed: "kanban: Der Lauf dieses Workers wurde vor dem Start zurückgefordert; wird beendet"
   shared:
     cancel: "Abbrechen"
     back: "← Zurück"
@@ -2466,7 +2418,6 @@ cli:
     session_not_found: "Sitzung nicht gefunden: {session_id}"
     compressed_into: "Sitzung {session_id} wurde in {descendant} komprimiert; die Nachfolgesitzung wird mit Ihrem Transkript fortgesetzt."
     cannot_resume: "Sitzung kann nicht fortgesetzt werden: {error}"
-    kanban_owned: "⛔ Sitzung {session_id} ist ein Kanban-Worker-Transkript. Das Fortsetzen würde hier einen Schreiber erzeugen, den das Kanban-Board weder beobachten noch überwachen kann — versuche stattdessen, die Karte auf dem Board erneut zu starten oder zu entblocken, damit der Dispatcher den nächsten Lauf besitzt."
     cannot_resume_prefix: "Sitzung kann nicht fortgesetzt werden:"
     resumed_session: "↻ Sitzung fortgesetzt"
     counts_one: "({count} Benutzernachricht, {total} Nachrichten insgesamt)"
@@ -2978,8 +2929,6 @@ cli:
       failed: "Cron-Blueprint-Befehl fehlgeschlagen: {error}"
     curator:
       failed: "(._.) curator: {error}"
-    kanban:
-      failed: "(._.) Kanban-Fehler: {error}"
     memory:
       unknown_subcommand: "Unbekannter /memory-Unterbefehl. Verwenden Sie: pending, approve <id>, reject <id>, approval <on|off>."
     learn:
@@ -3848,7 +3797,6 @@ tips:
   t292: "/topic in Telegram-Direktnachrichten aktiviert den nutzerverwalteten Multi-Sitzungs-Topic-Modus — /topic <id> stellt frühere Sitzungen inline wieder her."
   t293: "/approve session|always führt einen ausstehenden gefährlichen Befehl mit dem gewählten Vertrauensbereich aus; /deny lehnt ihn ab."
   t294: "/restart startet das Gateway sanft neu, nachdem aktive Läufe abgeschlossen wurden, und benachrichtigt danach den Anfragenden."
-  t295: "/kanban boards switch <slug> wechselt das aktive Multi-Projekt-Kanban-Board direkt aus dem Chat."
   t296: "/reload lädt ~/.hermes/.env in die laufende Sitzung neu — neue API-Schlüssel übernehmen, ohne neu zu starten."
   t297: "cronjob mit no_agent=True führt ein Skript nach Zeitplan aus und sendet dessen stdout direkt — null Tokens, kein LLM."
   t298: "Ein leerer stdout des Cron-Skripts bedeutet einen stillen Tick — nichts wird zugestellt, ideal für Schwellenwert-Wächter."

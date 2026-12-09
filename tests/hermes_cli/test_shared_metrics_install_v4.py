@@ -76,15 +76,6 @@ def test_background_ready_record_does_not_block_and_still_lands(marks, monkeypat
     assert marks == [(contract.STARTUP_LATENCY_MARK, {"latency_bucket": "lt_500ms", "surface": "serve_boot"})]
 
 
-def test_kanban_worker_one_shot_is_not_a_cli_startup(marks, monkeypatch):
-    monkeypatch.setattr(startup, "process_started_at", lambda: time.time())
-    monkeypatch.setenv("HERMES_KANBAN_TASK", "t_1")
-
-    startup.record_cli_one_shot_ready()
-
-    assert marks == []
-
-
 def _rpc(params: dict) -> dict:
     return server.handle_request(
         {"jsonrpc": "2.0", "id": "r1", "method": "shared_metrics.startup_latency", "params": params})

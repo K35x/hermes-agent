@@ -53,7 +53,7 @@ def _expand_parent_toolsets(parent_toolsets: set) -> set:
 
 def _strip_blocked_tools(toolsets: list[str]) -> list[str]:
     """Remove toolsets whose tools are ALL blocked (derived from DELEGATE_BLOCKED_TOOLS so the two can't drift) plus
-    composite toolsets children must never get (``delegation``, ``kanban``)."""
+    composite toolsets children must never get (``delegation``)."""
     blocked_toolset_names = set()
     return [t for t in toolsets if t not in blocked_toolset_names]
 

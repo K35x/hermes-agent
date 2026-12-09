@@ -121,8 +121,8 @@ def provider_label_for(provider: Any) -> str:
 class ExitFailure(NamedTuple):
     """Verdict for a loop exit. ``fails_turn`` False = advisory: the descriptor fields are
     stamped so Desktop/TUI show a specific code, but ``failed``/``completed`` keep the values
-    the loop chose — cron silence, the kanban dispatcher breaker and gateway transcript
-    persistence all key on ``failed`` and must not change because a code was added."""
+    the loop chose — cron silence and gateway transcript persistence all key on ``failed`` and
+    must not change because a code was added."""
 
     reason: str
     retryable: bool
@@ -139,7 +139,7 @@ _EXIT_REASON_FAILURES: tuple[tuple[str, str, bool, bool], ...] = (
     # finalizer synthesizes the visible close and fails the turn.
     ("pending_tool_result", "loop_error", True, True),
     ("interpreter_shutdown", "interpreter_shutdown", False, True),
-    # Advisory: a deterministic local bug is not a task failure for the kanban breaker.
+    # Advisory: a deterministic local bug is not worth failing the turn over.
     ("local_processing_error", "loop_error", False, False),
     ("repeated_outer_errors", "loop_error", True, True),
     ("error_near_max_iterations", "loop_error", True, True),

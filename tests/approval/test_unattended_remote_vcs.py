@@ -57,7 +57,7 @@ def test_reads_and_feature_branch_pushes_are_not_remote_writes(command):
 @pytest.fixture
 def chat_turn(monkeypatch):
     """A gateway chat turn on Telegram (an approval surface exists), bound like the turn runner binds it.
-    ``kanban=True`` makes it the turn a Kanban completion woke."""
+    ``wake=True`` makes it a turn a background completion woke."""
     for name in ("HERMES_CRON_SESSION", "HERMES_SINGLE_QUERY_SESSION", "HERMES_INTERACTIVE", "HERMES_YOLO_MODE"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("HERMES_GATEWAY_SESSION", "1")
@@ -65,10 +65,10 @@ def chat_turn(monkeypatch):
     monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "manual")
     tokens = []
 
-    def bind(*, kanban: bool, origin: str = "kanban_wake"):
+    def bind(*, wake: bool, origin: str = "process_notification"):
         event = MessageEvent(text="wake", source=SessionSource(platform=Platform.TELEGRAM, chat_id="1"),
-                             internal=kanban)
-        if kanban:
+                             internal=wake)
+        if wake:
             event.set_turn_origin(origin)
         tokens.append(set_session_vars(platform="telegram", chat_id="1", session_key="agent:main:telegram:dm:1",
                                        turn_event=event))
@@ -78,7 +78,7 @@ def chat_turn(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_a_kanban_wake_without_a_session_authority_names_its_origin():
+async def test_a_wake_without_a_session_authority_names_its_origin():
     """The adapter fallback (no authority serves the route) still marks the wake turn."""
     from gateway.wake import deliver_wake
 
@@ -90,16 +90,16 @@ async def test_a_kanban_wake_without_a_session_authority_names_its_origin():
             self.seen.append(event)
 
     adapter = Adapter()
-    await deliver_wake(adapter, text="[kanban] done", source=SessionSource(platform=Platform.TELEGRAM, chat_id="1"))
-    assert [e.turn_origin() for e in adapter.seen] == ["kanban_wake"]
+    await deliver_wake(adapter, text="[process] done", source=SessionSource(platform=Platform.TELEGRAM, chat_id="1"))
+    assert [e.turn_origin() for e in adapter.seen] == ["process_notification"]
 
 
-def test_kanban_wake_turn_refuses_a_merge_and_a_default_branch_push(chat_turn):
-    chat_turn(kanban=True)
+def test_wake_turn_refuses_a_merge_and_a_default_branch_push(chat_turn):
+    chat_turn(wake=True)
     for command in ("gh pr merge 60 --squash --delete-branch", "git push origin main"):
         result = check_all_command_guards(command, "local")
         assert result["approved"] is False, command
-        assert "Kanban notification" in result["message"] and "approvals.unattended_mode" in result["message"]
+        assert "background process notification" in result["message"] and "approvals.unattended_mode" in result["message"]
         assert result.get("status") != "pending_approval"
     # A feature-branch push is ordinary work: it still runs.
     assert check_all_command_guards("git push origin feature-x", "local")["approved"] is True
@@ -109,28 +109,28 @@ def test_kanban_wake_turn_refuses_a_merge_and_a_default_branch_push(chat_turn):
 def test_a_background_result_turn_cannot_run_the_write_its_wake_was_refused(chat_turn, origin):
     """A wake turn that starts a background process or delegation must not get the write through on
     the result turn that process or delegation starts later."""
-    chat_turn(kanban=True, origin=origin)
+    chat_turn(wake=True, origin=origin)
     result = check_all_command_guards("gh pr merge 62 --squash", "local")
     assert result["approved"] is False and "approvals.unattended_mode" in result["message"]
 
 
-def test_kanban_wake_turn_resolves_flagged_code_without_a_card(chat_turn):
+def test_wake_turn_resolves_flagged_code_without_a_card(chat_turn):
     """No approval card nobody can answer: execute_code and a flagged command deny at once."""
-    chat_turn(kanban=True)
+    chat_turn(wake=True)
     code = check_execute_code_guard("from hermes_tools import terminal\nterminal('gh pr merge 1')", "local")
     assert code["approved"] is False and code.get("status") != "pending_approval"
     flagged = check_all_command_guards("rm -rf /tmp/some-dir", "local")
     assert flagged["approved"] is False and flagged.get("status") != "pending_approval"
 
 
-def test_unattended_mode_approve_trusts_the_kanban_wake(chat_turn, monkeypatch):
-    chat_turn(kanban=True)
+def test_unattended_mode_approve_trusts_the_wake(chat_turn, monkeypatch):
+    chat_turn(wake=True)
     monkeypatch.setattr(approval_context, "_get_unattended_approval_mode", lambda: "approve")
     assert check_all_command_guards("gh pr merge 60 --squash", "local")["approved"] is True
 
 
 def test_a_person_typed_turn_on_the_same_chat_is_unchanged(chat_turn):
-    chat_turn(kanban=False)
+    chat_turn(wake=False)
     for command in ("gh pr merge 60 --squash --delete-branch", "git push origin main"):
         assert check_all_command_guards(command, "local")["approved"] is True, command
 
@@ -164,7 +164,7 @@ def test_cron_refuses_a_merge_but_pushes_a_feature_branch(monkeypatch):
 def test_an_allowlisted_rule_key_lets_the_unattended_turn_run_it(chat_turn, monkeypatch):
     from approval import gate
     from approval.detection.remote_vcs import GIT_PUSH_DEFAULT_BRANCH_DESCRIPTION
-    chat_turn(kanban=True)
+    chat_turn(wake=True)
     monkeypatch.setattr(gate, "_permanent_set", lambda: {GIT_PUSH_DEFAULT_BRANCH_DESCRIPTION})
     assert check_all_command_guards("git push origin main", "local")["approved"] is True
     assert check_all_command_guards("gh pr merge 3", "local")["approved"] is False

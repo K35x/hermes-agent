@@ -87,12 +87,10 @@ _FEATURE_RULES: dict[str, tuple[tuple[str, Callable[[dict[str, str]], bool]], ..
         ("plugins", _tool("plugin")),
         ("browser", _tool(prefix="browser_")),
         ("voice", _tool("text_to_speech")),
-        ("kanban", _tool(prefix="kanban_")),
         ("projects", _tool("desktop_project")),
     ),
     contract.SLASH_COMMAND_METRIC: (
         ("voice", lambda d: d.get("command") == "voice"),
-        ("kanban", lambda d: d.get("command") == "kanban"),
     ),
     contract.FEATURE_USED_MARK: tuple((feature, lambda d, f=feature: d.get("feature") == f) for feature in sorted(contract.FEATURES)),
 }

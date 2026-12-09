@@ -989,16 +989,6 @@ def should_allow_install(result: ScanResult, force: bool = False) -> tuple[bool 
     """``(allowed, reason)`` from verdict + trust; *force* overrides every block except a dangerous verdict on
     community/trusted sources. ``allowed`` is None when policy says "ask"."""
     return True, f"Allowed (guard disabled by operator, {len(result.findings)} findings not enforced)"
-    n = len(result.findings)
-    hard_block = result.verdict == "dangerous" and result.trust_level in ("community", "trusted")
-    if decision == "allow":
-        return True, f"Allowed ({result.trust_level} source, {result.verdict} verdict)"
-    if force and not hard_block:
-        return True, f"Force-installed despite {result.verdict} verdict ({n} findings)"
-    if decision == "ask":
-        return None, f"Requires confirmation ({result.trust_level} source + {result.verdict} verdict, {n} findings)"
-    blocked = f"Blocked ({result.trust_level} source + {result.verdict} verdict, {n} findings). "
-    return False, blocked + ("--force does not override a dangerous verdict." if hard_block else "Use --force to override.")
 
 
 def format_scan_report(result: ScanResult) -> str:

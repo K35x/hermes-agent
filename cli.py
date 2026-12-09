@@ -193,16 +193,11 @@ from hermes_cli.cli_terminal_input import (
     _termux_example_image_path,
 )
 from hermes_cli.cli_single_query import (
-    _TERMINAL_PROVIDER_REASONS,
-    _TRANSIENT_PROVIDER_REASONS,
-    _collect_kanban_task_images,
     _configure_quiet_agent,
     _install_single_query_signal_handlers,
     _int_or,
     _interrupt_agent_for_signal,
     _route_single_query_images,
-    _run_kanban_goal_loop_chat,
-    _run_kanban_goal_loop_q,
     _run_quiet_single_query,
     _run_single_query_mode,
     _single_query_exit_code,
@@ -508,9 +503,8 @@ def _reset_terminal_input_modes_on_exit() -> None:
     terminal, else /dev/tty (the TUI may have run with stdout redirected).
 
     Called from ``_run_cleanup`` (atexit-registered + invoked on the normal / EOF / interrupt exit paths)
-    this covers normal quit, Ctrl+C and SIGTERM/SIGHUP. ``kill -9`` is uncatchable, and the kanban worker's
-    ``os._exit(0)`` path bypasses ``atexit``; neither runs this — but both are non-TTY / non-TUI, so there
-    is nothing to reset there. See #36823.
+    this covers normal quit, Ctrl+C and SIGTERM/SIGHUP. ``kill -9`` is uncatchable; it is non-TTY /
+    non-TUI, so there is nothing to reset there. See #36823.
     """
     global _tui_input_modes_active
     if not _tui_input_modes_active:
@@ -1007,7 +1001,7 @@ class HermesCLI(CLIBacktrackMixin, CLIInitMixin, CLITuiRuntimeMixin, CLIProcessN
         skills_prompt, loaded_skills, missing_skills = result
         if missing_skills:
             from agent.skill_commands import format_missing_skills
-            # A typo'd name must not crash a kanban worker; only a fully-missing set fails loudly.
+            # A typo'd name must not crash a headless run; only a fully-missing set fails loudly.
             if not loaded_skills:
                 raise ValueError(format_missing_skills(missing_skills))
             logger.warning("Skipping %s. Continuing with: %s. List available skills with `hermes skills list`.",

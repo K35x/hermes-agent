@@ -222,51 +222,6 @@ gateway:
   insights:
     invalid_days: "قيمة --days غير صالحة: {value}"
     error: "خطأ في توليد الرؤى: {error}"
-  kanban:
-    error_prefix: "⚠ خطأ kanban: {error}"
-    subscribed_suffix: "(مُشترك — ستُخطَر عند اكتمال {task_id} أو حجبها)"
-    truncated_suffix: "… (مقتطع؛ استخدم `hermes kanban …` في الطرفية للخرج الكامل)"
-    no_output: "(لا يوجد خرج)"
-    wake:
-      completed: "اكتملت"
-      gave_up: "استسلم (نفدت المحاولات)"
-      crashed: "تعطّل (خرج العامل)؛ سيعيد المُوزّع المحاولة"
-      timed_out: "انتهت المهلة؛ سيعيد المُوزّع المحاولة"
-      blocked: "محجوبة؛ تحتاج إلى انتباه"
-      review_requested: "أُحيلت للمراجعة؛ اكتمل التنفيذ"
-      changes_requested: "طلبت المراجعة تغييرات (BLOCK)؛ التنفيذ غير معتمد"
-      block_loop_detected: "أُحيلت إلى الفرز بعد تكرار الحجب؛ تحتاج إلى اهتمام بالتنسيق"
-      status_default: "تغيّرت الحالة"
-      status_joiner: "، "
-      message: "[kanban] المهمة {task_id} {status}.\nالعنوان: {title}\nالمُكلَّف: @{assignee}\nاللوحة: {board}\n\nراجع النتيجة أو قرّر الخطوة التالية."
-      handoff: "Result: {summary}"
-      review_detail: "ملاحظات المراجعة: {reason}\nافحص البطاقة الحالية وتشغيل المراجعة الجاري؛ أعد العمل إلى مهمة التنفيذ نفسها. لا تعتبر هذا الحجب موافقة ولا تنشئ مهمة مكررة."
-      guidance: "This is an automatic task-status notification, not a request to decompose the task again. Inspect the current board before creating follow-up tasks; do not recreate tasks or graphs that already exist."
-    ping:
-      completed: "✔ {head} تمّت — {title}{handoff}"
-      review_requested: "👀 {head} جاهزة للمراجعة — {title}{handoff}"
-      changes_default_reason: "ملاحظات المراجع تتطلّب تغييرات"
-      reviewer_suffix: " — المراجع @{reviewer}"
-      implementer_suffix: " → المنفّذ @{implementer}"
-      changes_requested: "🛑 {board_tag}كانبان {task_id}: طلبت المراجعة تغييرات/حظر: {reason}{provenance}"
-      triage: "🛑 {head} أُحيلت إلى الفرز (TRIAGE) — {why}{recurrences}{reason}"
-      triage_decision: "تحتاج قرارًا بشريًا"
-      triage_attention: "لانتباه المنسّق"
-      triage_recurrences: " (حُظرت {value} مرات لنفس السبب)"
-      reason_suffix: ": {value}"
-      failed_n_times: "فشلت {count} مرات متتالية"
-      kept_failing: "استمرّت في الفشل"
-      last_error: " (آخر خطأ: {value})"
-      gave_up: "⛔ {head} محظورة الآن: {count}{last}. أصلح السبب، ثم شغّل `hermes kanban unblock {task_id}` (أو `hermes kanban reassign {task_id}`). السجلات: `hermes kanban log {task_id}`."
-      limit_minutes: "حدّها البالغ {minutes} دقيقة"
-      limit_generic: "حدّها الزمني"
-      timed_out: "⏱ {head} تجاوزت {span} فأُوقفت؛ ستُعاد المحاولة تلقائيًا."
-      blocked: "⏸ {head} محظورة{reason}"
-      crashed: "✖ {head} — توقّف عاملها بشكل غير متوقّع؛ ستُعاد المحاولة تلقائيًا."
-      status: "🔄 {head} → {status}"
-      board_tag: "[{board}] "
-      assignee_tag: "@{assignee} "
-      head: "{board_tag}{assignee_tag}كانبان {task_id}"
   personality:
     none_configured: "لا توجد شخصيات مُهيّأة في `{path}/config.yaml`"
     header: "🎭 **الشخصيات المتاحة**\n"
@@ -835,7 +790,7 @@ gateway:
     ack_generate: "جارٍ إنشاء AGENTS.md من فحص المشروع…"
   moa:
     prepare_failed: "فشل تجهيز دور MoA."
-    managed_session: "الأمر /moa غير متاح في هذه الجلسة: جلسات الوضع الآمن والجلسات بلا إعدادات وجلسات kanban والعامل المُدار تُشغّل كل دور على نموذجها الخاص. أرسل الطلب بدون /moa."
+    managed_session: "الأمر /moa غير متاح في هذه الجلسة: جلسات الوضع الآمن والجلسات بلا إعدادات وجلسات والعامل المُدار تُشغّل كل دور على نموذجها الخاص. أرسل الطلب بدون /moa."
   quick_command:
     no_output: "لم يُرجع الأمر أي مخرجات."
     timed_out: "انتهت مهلة الأمر السريع (30 ثانية)."
@@ -1656,8 +1611,6 @@ slash:
     description: "إعداد أتمتة من قالب مخطط"
   curator:
     description: "صيانة المهارات في الخلفية (status، run، pin، archive، list-archived)"
-  kanban:
-    description: "لوحة تعاون متعددة الملفات التعريفية (مهام، روابط، تعليقات)"
   reload:
     description: "إعادة تحميل .env أو خوادم MCP (mcp) أو المهارات (skills)"
   browser:
@@ -2038,7 +1991,6 @@ cli:
     tip_reset_new_session: "نصيحة: `/reset` يبدأ جلسة جديدة فورًا."
   single_query:
     query_label: "الاستعلام:"
-    kanban_run_reclaimed: "كانبان: استُرجع تشغيل هذا العامل قبل أن يبدأ؛ جارٍ الخروج"
   shared:
     cancel: "إلغاء"
     back: "← رجوع"
@@ -2466,7 +2418,6 @@ cli:
     session_not_found: "الجلسة غير موجودة: {session_id}"
     compressed_into: "ضُغطت الجلسة {session_id} في {descendant}؛ جارٍ استئناف الجلسة المتفرّعة مع نصّ محادثتك."
     cannot_resume: "تعذّر استئناف الجلسة: {error}"
-    kanban_owned: "⛔ الجلسة {session_id} هي نص جلسة عامل Kanban. استئنافها هنا سينشئ كاتبًا لا يستطيع لوح Kanban مراقبته أو الإشراف عليه — بدلًا من ذلك أعد المحاولة أو ارفع الحظر عن البطاقة على اللوحة ليمتلك المُرسِل التشغيل التالي."
     cannot_resume_prefix: "تعذّر استئناف الجلسة:"
     resumed_session: "↻ استُؤنفت الجلسة"
     counts_one: "({count} رسالة من المستخدم، {total} رسائل إجمالًا)"
@@ -2978,8 +2929,6 @@ cli:
       failed: "فشل أمر مخطط cron: {error}"
     curator:
       failed: "(._.) المنسّق: {error}"
-    kanban:
-      failed: "(._.) خطأ في كانبان: {error}"
     memory:
       unknown_subcommand: "أمر /memory الفرعي غير معروف. استخدم: pending أو approve <id> أو reject <id> أو approval <on|off>."
     learn:
@@ -3848,7 +3797,6 @@ tips:
   t292: "/topic في رسائل Telegram الخاصة يفعّل وضع المواضيع متعدد الجلسات الذي يديره المستخدم — و/topic <id> يستعيد جلسات سابقة في مكانها."
   t293: "/approve session|always يشغّل أمرًا خطيرًا قيد الانتظار بنطاق الثقة الذي تختاره؛ و/deny يرفضه."
   t294: "/restart يُعيد تشغيل البوّابة بسلاسة بعد إنهاء التشغيلات النشطة، ثم يُخطر مَن طلب ذلك عند العودة."
-  t295: "/kanban boards switch <slug> يغيّر لوحة كانبان النشطة متعددة المشاريع من داخل المحادثة."
   t296: "/reload يُعيد تحميل ~/.hermes/.env في الجلسة الجارية — التقط مفاتيح API الجديدة دون إعادة التشغيل."
   t297: "مهمة مجدولة بـ no_agent=True تشغّل سكربتًا وفق الجدول وترسل مخرجاته stdout مباشرة — بلا رموز وبلا LLM."
   t298: "إذا كانت مخرجات stdout لسكربت المهمة المجدولة فارغة فهذه دقة صامتة — لا يُرسل شيء، وهو مثالي لمراقبة العتبات."

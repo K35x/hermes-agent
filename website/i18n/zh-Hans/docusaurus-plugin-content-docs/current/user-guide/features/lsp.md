@@ -63,7 +63,7 @@ haskell-language-server 等服务器在启动时就会求值项目的构建文�
   `hermes -w` 创建的工作树、桌面端或 TUI 会话打开的项目，或网关的 `terminal.cwd`，或
 - `lsp.trusted_workspaces` 中列出的目录（及其下任意子目录）。
 
-agent 在终端里执行 `cd` 不会改变会话的工作区。定时任务和 Kanban worker 不会自动获得
+agent 在终端里执行 `cd` 不会改变会话的工作区。定时任务不会自动获得
 信任，因为 agent 可以选择它们的工作目录或工作区；请在 `lsp.trusted_workspaces` 中列出
 它们应信任的目录。嵌套在受信任工作树内部的检出拥有自己的 `.git`，因此不受信任；位于
 主目录或其上级目录的 git 仓库也不受信任（否则主目录下的 dotfiles 仓库会让其下的所有目录

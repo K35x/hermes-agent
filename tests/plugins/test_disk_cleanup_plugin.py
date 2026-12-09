@@ -292,37 +292,6 @@ class TestProtectedDirsNeverRmtreed:
         assert dg.load_tracked() == [], "the stale dir entry is dropped, not retried every session"
         assert "SKIPPED" in (_isolate_env / "disk-cleanup" / "cleanup.log").read_text()
 
-    def test_kanban_test_files_are_never_tracked_or_deleted(self, _isolate_env):
-        pi = _load_plugin_init()
-        dg = _load_lib()
-        att = _isolate_env / "kanban" / "attachments" / "t1" / "test_evidence.sh"
-        att.parent.mkdir(parents=True)
-        att.write_text("x")
-        assert dg.guess_category(att) is None
-        # A stale pre-fix entry must be dropped by re-validation instead of deleted.
-        dg.save_tracked([{"path": str(att), "category": "test",
-                          "timestamp": datetime.now(UTC).isoformat(), "size": 1}])
-        # A kanban file the call itself CREATES must not be tracked either.
-        new_att = att.with_name("test_new.sh")
-        _run_tool(pi, "write_file", {"path": str(new_att), "content": "x"},
-                  create=lambda: new_att.write_text("y"), task_id="t1", session_id="s_kb")
-        scratch = _isolate_env / "test_scratch.py"
-        _run_tool(pi, "write_file", {"path": str(scratch), "content": "x"},
-                  create=lambda: scratch.write_text("x"), task_id="t1", session_id="s_kb")
-
-        pi._on_session_end(session_id="s_kb", completed=True, interrupted=False)
-
-        assert att.exists(), "kanban attachments are task-managed, never auto-deleted"
-        assert new_att.exists(), "kanban files a call created are never tracked or deleted"
-        assert not scratch.exists(), "root-level scratch files are still cleaned up (control)"
-        assert dg.load_tracked() == []
-
-
-class TestGitWorktreeFilesNeverCleaned:
-    """Regression tests for #115295 — git-owned test_* files (committed regression tests
-    inside worktrees/checkouts) are never tracked or auto-deleted; scratch files outside
-    git trees still are."""
-
     def test_quick_drops_stale_tracked_worktree_entry_instead_of_deleting(self, _isolate_env):
         """A test_* file inside a linked git worktree ($HERMES_HOME/worktrees/, .git is a
         pointer FILE) is not classified as disposable, and a stale pre-fix tracked entry

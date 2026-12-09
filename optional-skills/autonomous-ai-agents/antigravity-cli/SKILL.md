@@ -116,7 +116,7 @@ review capacity can absorb.
 
 Antigravity is a **worker execution backend or third-opinion reviewer** — an
 execution detail owned by the agent/profile running a task, NOT a first-class
-orchestration primitive. Do not put `agy` on a kanban board as its own card or
+orchestration primitive. Do not model `agy` as its own agent lane or
 treat it as a coordination layer; route work through the normal task graph and
 let the assigned worker choose `agy` (vs. codex/claude-code/direct tools) as its
 method. Reach for it explicitly only when the user asks, when a worker is

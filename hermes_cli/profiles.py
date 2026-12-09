@@ -676,7 +676,7 @@ class ProfileInfo:
     distribution_version: Optional[str] = None
     distribution_source: Optional[str] = None
     # 1-2 sentence role description from ``profile.yaml``; empty when never described.
-    # Surfaced to the kanban decomposer so it routes work by role rather than name.
+    # Surfaced wherever profiles are listed so readers see a role, not just a name.
     description: str = ""
     # True when ``description`` was LLM-generated and not yet user-confirmed (dashboard
     # shows a "review" badge).
@@ -876,7 +876,7 @@ def _cached_skill_count(profile_dir: Path) -> int:
 # profile.yaml — per-profile metadata (description, etc.)
 # Deliberately tiny and separate from ``config.yaml`` (user-facing Hermes config, ~5000
 # lines of defaults): this is metadata ABOUT the profile. Missing file -> empty defaults,
-# never an error; the kanban decomposer falls back to the profile name.
+# never an error; readers fall back to the profile name.
 
 
 def read_profile_meta(profile_dir: Path) -> dict:
@@ -1994,7 +1994,7 @@ def get_active_profile_name() -> str:
 def current_profile_name(default: str | None = None) -> str | None:
     """Identity of the profile the current task runs FOR: the ``HERMES_HOME`` override when one is
     bound (a multiplexed cron tick, a routed gateway turn), else a launcher-pinned
-    ``HERMES_PROFILE_NAME``/``HERMES_PROFILE`` (the kanban dispatcher pins it on its workers), else
+    ``HERMES_PROFILE_NAME``/``HERMES_PROFILE`` (a launcher may pin it on its children), else
     the name derived from the process's ``HERMES_HOME``; *default* when nothing names a profile.
 
     The env pin is read only outside an override: ``os.environ`` is the LAUNCH profile's, so under

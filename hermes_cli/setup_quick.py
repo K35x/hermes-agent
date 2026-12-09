@@ -257,7 +257,7 @@ def _blank_slate_minimal_toolsets(config: dict):
     ``vision`` (``read_file`` can't read images) and ``skills`` (the seeded ``hermes-agent`` skill
     needs ``skill_view``) stay on. Two layers enforce it: ``platform_toolsets["cli"]`` (explicit,
     so defaults aren't re-expanded) and ``agent.disabled_toolsets`` (hard-suppression applied last
-    in ``_get_platform_tools``, overriding the recovery that would re-add e.g. ``kanban``)."""
+    in ``_get_platform_tools``, overriding the recovery that would re-add a dropped toolset)."""
     keep = {"file", "terminal", "vision", "skills"}
     config.setdefault("platform_toolsets", {})["cli"] = sorted(keep)
     try:
@@ -270,7 +270,7 @@ def _blank_slate_minimal_toolsets(config: dict):
         # tools after the user re-enables the superset, with no UI to undo it (#134593).
         # resolve_toolset returns [] for unknown names and guards cycles, so it needs no try/except.
         configurable_tool_sets = [set(resolve_toolset(ck)) for ck, _, _ in CONFIGURABLE_TOOLSETS]
-        # Plain TOOLSETS entries catch recovered toolsets like ``kanban``. Skip "hermes-*" platform
+        # Plain TOOLSETS entries catch recovered toolsets. Skip "hermes-*" platform
         # composites, "includes" groupings, and posture toolsets (session-level picks by
         # agent/coding_context.py — disabling them would subtract terminal/read_file).
         for k, tdef in TOOLSETS.items():

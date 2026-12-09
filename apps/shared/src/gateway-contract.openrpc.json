@@ -3554,7 +3554,7 @@
     },
     {
       "name": "session.list",
-      "summary": "Human-facing stored sessions, most recent first (sub-agent / kanban sources denied).",
+      "summary": "Human-facing stored sessions, most recent first (sub-agent sources denied).",
       "params": [
         {
           "name": "params",
@@ -22768,65 +22768,6 @@
         "title": "InterruptStatus",
         "type": "string"
       },
-      "KanbanRunParams": {
-        "additionalProperties": false,
-        "properties": {
-          "board": {
-            "title": "Board",
-            "type": "string"
-          },
-          "task_id": {
-            "title": "Task Id",
-            "type": "string"
-          },
-          "run_id": {
-            "title": "Run Id",
-            "type": "integer"
-          },
-          "claim_lock": {
-            "title": "Claim Lock",
-            "type": "string"
-          },
-          "db": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Db"
-          }
-        },
-        "required": [
-          "board",
-          "task_id",
-          "run_id",
-          "claim_lock"
-        ],
-        "title": "KanbanRunParams",
-        "type": "object"
-      },
-      "KanbanRunResult": {
-        "additionalProperties": false,
-        "properties": {
-          "session_id": {
-            "title": "Session Id",
-            "type": "string"
-          },
-          "receipt": {
-            "$ref": "#/components/schemas/AdmissionStatus"
-          }
-        },
-        "required": [
-          "session_id",
-          "receipt"
-        ],
-        "title": "KanbanRunResult",
-        "type": "object"
-      },
       "LanguageOption": {
         "additionalProperties": false,
         "description": "``agent.i18n_languages.language_options`` row. ``source`` is ``bundled``, ``overlay`` or\n``plugin:<name>`` \u2014 the highest layer that supplies the language. ``surfaces`` are the surfaces some\nlayer has strings for; a renderer leaves out a language it does not bundle and that lacks its surface,\nsince picking it would only show English.",
@@ -32002,7 +31943,7 @@
       },
       "ProfileWorkerSession": {
         "additionalProperties": false,
-        "description": "Newest kanban/tool worker row, so rosters can show a profile as working.",
+        "description": "Newest tool worker row, so rosters can show a profile as working.",
         "properties": {
           "id": {
             "title": "Id",
@@ -33215,18 +33156,6 @@
             "default": null,
             "title": "Color"
           },
-          "board_slug": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Board Slug"
-          },
           "primary_path": {
             "anyOf": [
               {
@@ -33317,7 +33246,7 @@
       },
       "ProjectTreeLane": {
         "additionalProperties": false,
-        "description": "One branch / worktree / kanban lane inside a repo; ``sessions`` is empty unless hydrated.",
+        "description": "One branch or worktree lane inside a repo; ``sessions`` is empty unless hydrated.",
         "properties": {
           "id": {
             "title": "Id",
@@ -33342,11 +33271,6 @@
           "isMain": {
             "default": false,
             "title": "Ismain",
-            "type": "boolean"
-          },
-          "isKanban": {
-            "default": false,
-            "title": "Iskanban",
             "type": "boolean"
           },
           "isGit": {
@@ -34012,18 +33936,6 @@
             "default": null,
             "title": "Color"
           },
-          "board_slug": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Board Slug"
-          },
           "use": {
             "default": false,
             "title": "Use",
@@ -34501,18 +34413,6 @@
             ],
             "default": null,
             "title": "Color"
-          },
-          "board_slug": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Board Slug"
           }
         },
         "required": [
@@ -51867,24 +51767,6 @@
         "name": "result",
         "schema": {
           "$ref": "#/components/schemas/InboxReadResult"
-        }
-      }
-    },
-    {
-      "name": "kanban.run",
-      "summary": "Native-owner only: admit the dispatcher's current claim on a kanban task.",
-      "params": [
-        {
-          "name": "params",
-          "schema": {
-            "$ref": "#/components/schemas/KanbanRunParams"
-          }
-        }
-      ],
-      "result": {
-        "name": "result",
-        "schema": {
-          "$ref": "#/components/schemas/KanbanRunResult"
         }
       }
     },

@@ -400,6 +400,50 @@ def tool_frame(call_id, name, args, *result):
     return json.loads(json.dumps(frame, default=str))
 
 
+@contextlib.contextmanager
+def _worker_workspace(frame):
+    """A managed worker's chat turn in its session's workspace, as the in-process turn runner binds it
+    (#140665): the session id as the terminal task id, the route as the session key (persistent Docker
+    keys the workspace container from it) and the frozen cwd as the session's mount. Yields the task
+    id, or None for a frame with no session scope (nothing is bound then)."""
+    session_id = (frame.get('scope') or {}).get('session_id')
+    if not session_id:
+        yield None
+        return
+    from gateway.session_authorities import served_profile_name
+    from gateway.session_context import clear_session_vars, set_session_vars
+    from gateway.session_policy import bind_turn_workspace, restore_policy
+    from session_keys import profile_from_session_key
+    policy = restore_policy(frame['policy'])
+    route = frame.get('route') or session_id
+    # The profile its in-process turns bind, so persistent Docker keys the container they and the
+    # session's side agents use (#140665): a served secondary's name, which its routes carry
+    # (``agent:<name>:``); none for the launch home, whatever its name (``hermes -p beta gateway``
+    # keys ``agent:main:``, and only the default profile runs the multiplexer).
+    profile = served_profile_name(frame.get('home'))
+    tokens = set_session_vars(session_key=route, session_id=session_id,
+                              profile=profile if profile_from_session_key(route) == profile else '')
+    try:
+        bind_turn_workspace(policy, session_id)
+        yield session_id
+    finally:
+        clear_session_vars(tokens)
+
+
+def run_worker_turn(agent, frame, history):
+    """Run one managed session turn under its committed turn policy and workspace."""
+    from gateway.session_display import worker_display_kwargs
+    from gateway.session_managed_worker import worker_turn_scope
+    from gateway.session_surface import arm_surface_turn
+    author = frame.get('turn_author')
+    with worker_turn_scope(frame):
+        arm_surface_turn(agent)
+        with _worker_workspace(frame) as task_id:
+            return agent.run_conversation(frame['text'], conversation_history=history, **worker_display_kwargs(),
+                                          **({'task_id': task_id} if task_id else {}),
+                                          **({'turn_author': author} if author is not None else {}))
+
+
 def execute(frame, channel, controls_in=None):
     # The owner RPC below imports gateway/config modules (hermes_cli.config, providers,
     # hermes_cli.plugins) transitively; the policy must already be frozen when they load.
@@ -416,8 +460,6 @@ def execute(frame, channel, controls_in=None):
     if adopted['owner_epoch'] != scope['epoch']:
         raise RuntimeError('stale_epoch')
     store = RuntimeSessionStore(rpc, scope, outbox_dir(frame['home'], scope['execution_id']), adopted)
-    from gateway.session_kanban import bind_worker_context
-    bind_worker_context(frame)
     # Background processes a previous admission of this session started outlive that worker
     # (F24); adopt them so process_manage in this turn can poll and kill them.
     from terminal_backends.process_registry import process_registry
@@ -470,7 +512,6 @@ def execute(frame, channel, controls_in=None):
                 request_hard_interrupt(agent)
             channel.send('ready', pid=os.getpid())
             history = store.get_messages_as_conversation(scope['session_id'])
-            from gateway.session_kanban import run_worker_turns
             if 'attachments_v1' in frame:
                 from gateway.session_ingress_media import restore_attachments
                 from agent.image_routing import build_native_content_parts
@@ -483,7 +524,7 @@ def execute(frame, channel, controls_in=None):
                       getattr(agent, 'session_completion_tokens', 0) or 0)
             # Most failed results name no provider or model; the owner's error card needs the agent's.
             result = {'provider': getattr(agent, 'provider', None), 'model': getattr(agent, 'model', None),
-                      **run_worker_turns(agent, frame, history)}
+                      **run_worker_turn(agent, frame, history)}
             turn_done.set()
             result['_turn_input_tokens'] = max(0, (getattr(agent, 'session_prompt_tokens', 0) or 0) - before[0])
             result['_turn_output_tokens'] = max(0, (getattr(agent, 'session_completion_tokens', 0) or 0) - before[1])
@@ -514,15 +555,9 @@ def execute(frame, channel, controls_in=None):
 
 
 def _construct_agent(frame, factory, policy, **kwargs):
-    """Agent construction resolves the provider credentials; a Kanban attempt that fails here
-    still books the one-shot exit mapping (quota wall 75, re-login 78) before the crash."""
-    try:
-        from gateway.session_worker_construct import worker_route
-        return factory(**{**kwargs, **worker_route(policy, kwargs)})
-    except Exception as exc:
-        from gateway.session_kanban import record_start_failure
-        record_start_failure(frame, exc)
-        raise
+    """Agent construction resolves the provider credentials."""
+    from gateway.session_worker_construct import worker_route
+    return factory(**{**kwargs, **worker_route(policy, kwargs)})
 
 
 def hello():

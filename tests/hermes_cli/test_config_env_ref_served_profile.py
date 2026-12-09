@@ -27,15 +27,15 @@ def _served_home(monkeypatch, tmp_path):
 
 def test_served_profile_load_config_never_takes_the_launch_value(monkeypatch, tmp_path):
     served = _served_home(monkeypatch, tmp_path)
-    monkeypatch.setenv("HERMES_KANBAN_DB", "launch-db")
+    monkeypatch.setenv("HERMES_TELEGRAM_BATCH_DELAY", "launch-delay")
     token = set_hermes_home_override(str(served))
     try:
         secret = cfg.load_config()["mcp_servers"]["slack"]["auth"]["client_secret"]
-        kanban = cfg._expand_env_vars("${HERMES_KANBAN_DB}")
+        global_value = cfg._expand_env_vars("${HERMES_TELEGRAM_BATCH_DELAY}")
     finally:
         reset_hermes_home_override(token)
     assert secret == "${SLACK_MCP_CLIENT_SECRET}"
-    assert kanban == "launch-db"  # process-global names still expand
+    assert global_value == "launch-delay"  # process-global names still expand
 
 
 def test_served_profile_load_config_takes_its_own_env_value(monkeypatch, tmp_path):

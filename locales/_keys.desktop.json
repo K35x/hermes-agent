@@ -4218,8 +4218,6 @@
     "settings.model.tasks.compression.label",
     "settings.model.tasks.curator.hint",
     "settings.model.tasks.curator.label",
-    "settings.model.tasks.kanban_decomposer.hint",
-    "settings.model.tasks.kanban_decomposer.label",
     "settings.model.tasks.mcp.hint",
     "settings.model.tasks.mcp.label",
     "settings.model.tasks.profile_describer.hint",

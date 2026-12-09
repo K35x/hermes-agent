@@ -96,7 +96,7 @@ Hermes therefore treats every workspace as untrusted unless it is:
   directory below one).
 
 A `cd` in the agent's terminal does not move the session's workspace.
-Cron jobs and Kanban workers get no automatic trust, because the agent
+Cron jobs get no automatic trust, because the agent
 can choose their workdir or workspace; list the directories they should
 trust under `lsp.trusted_workspaces`. A checkout nested inside a trusted
 worktree has its own `.git`, so it is not trusted, and neither is a git
@@ -445,7 +445,7 @@ for the life of the process.
 
 Servers are also released when their workspace goes away, even if they
 are not idle: removing a Hermes-managed worktree (`hermes -w` session
-end, Kanban task cleanup, a delegated subagent's pruned worktree) shuts
+end, a delegated subagent's pruned worktree) shuts
 down that tree's language servers before `git worktree remove` runs, and
 the periodic sweep shuts down any server whose project root no longer
 exists on disk (deleted outside Hermes). The sweep is part of the idle

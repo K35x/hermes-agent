@@ -228,7 +228,7 @@ async def test_full_disk_ends_the_turn_for_its_viewers_and_settles_once_space_re
         finally:
             await late.close()
         assert (receipt['status'], receipt['outcome']) == ('terminal', 'completed')
-        assert turn_exit_code(receipt['result'], kanban_worker=False) == 1, 'unfinished work must not exit 0'
+        assert turn_exit_code(receipt['result']) == 1, 'unfinished work must not exit 0'
         # A viewer recovering from the receipt prints the warning its peers got with the frame.
         assert receipt['result']['storage_warning'] == shown['warning']
         disk['full'] = False

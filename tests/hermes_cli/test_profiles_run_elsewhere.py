@@ -459,29 +459,6 @@ def test_gateway_ensure_command_prints_the_refusal(root, monkeypatch, capsys):
     assert "'ops'" in payload["detail"] and "sandbox-plugin" in payload["detail"]
 
 
-# ── Kanban ─────────────────────────────────────────────────────────────────────────────────────
-
-
-def test_dispatcher_never_claims_a_card_for_a_marked_profile(root, all_assignees_spawnable):
-    from hermes_cli import kanban_db as kb
-    from hermes_cli import kanban_db_connect as kbc
-    from hermes_cli import kanban_db_dispatch as kbd
-
-    kb.init_db()
-    pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
-    with kbc.connect() as conn:
-        marked = kb.create_task(conn, title="sandboxed", assignee="ops")
-        assert kbd.has_spawnable_ready(conn) is False
-        res = kbd.dispatch_once(conn, dry_run=True)
-        assert res.skipped_nonspawnable == [marked] and res.spawned == []
-        control = kb.create_task(conn, title="on this host", assignee="dev")
-        res = kbd.dispatch_once(conn, dry_run=True)
-        assert [t for t, _a, _w in res.spawned] == [control]
-
-
-# ── a second name for a marked profile's home ──────────────────────────────────────────────────
-
-
 def _link(link: Path, target: Path) -> None:
     """Make *link* lead to the folder *target*: a symlink, or on Windows a junction when this
     account may not create symlinks. Skips where the OS offers neither."""
@@ -526,21 +503,6 @@ def test_dashboard_refuses_requests_scoped_to_a_link_to_a_marked_profiles_home(r
         web_server_cron._cron_profile_home("alias")
     assert refused.value.status_code == 409
     assert "'ops'" in refused.value.detail and "sandbox-plugin" in refused.value.detail
-
-
-def test_dispatcher_never_claims_a_card_for_a_link_to_a_marked_profiles_home(root, alias, all_assignees_spawnable):
-    from hermes_cli import kanban_db as kb
-    from hermes_cli import kanban_db_connect as kbc
-    from hermes_cli import kanban_db_dispatch as kbd
-
-    kb.init_db()
-    assert pre.profile_exists_here("alias") is True
-    pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
-    assert pre.profile_exists_here("alias") is False and pre.profile_exists_here("dev") is True
-    with kbc.connect() as conn:
-        linked = kb.create_task(conn, title="sandboxed, under its other name", assignee="alias")
-        res = kbd.dispatch_once(conn, dry_run=True)
-        assert res.skipped_nonspawnable == [linked] and res.spawned == []
 
 
 def test_the_served_list_of_a_large_host_is_answered_from_stats(root, monkeypatch):
@@ -623,21 +585,6 @@ def test_dashboard_refuses_requests_scoped_to_the_directory_of_a_marked_link(roo
         web_server_cron._cron_profile_home("dev")
     assert refused.value.status_code == 409
     assert "'linked'" in refused.value.detail and "sandbox-plugin" in refused.value.detail
-
-
-def test_dispatcher_never_claims_a_card_for_the_directory_of_a_marked_link(root, linked, all_assignees_spawnable):
-    from hermes_cli import kanban_db as kb
-    from hermes_cli import kanban_db_connect as kbc
-    from hermes_cli import kanban_db_dispatch as kbd
-
-    kb.init_db()
-    assert pre.profile_exists_here("dev") is True
-    pre.mark_profile_run_elsewhere("linked", "sandbox-plugin")
-    assert pre.profile_exists_here("dev") is False and pre.profile_exists_here("ops") is True
-    with kbc.connect() as conn:
-        card = kb.create_task(conn, title="sandboxed, under its directory's name", assignee="dev")
-        res = kbd.dispatch_once(conn, dry_run=True)
-        assert res.skipped_nonspawnable == [card] and res.spawned == []
 
 
 def test_a_marked_link_to_the_default_home_marks_the_default_profile(root):

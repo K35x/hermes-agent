@@ -412,17 +412,12 @@ def test_staged_hint_names_the_pending_dir_on_headless_surfaces(hermes_home, mon
     assert str(wa._pending_path(wa.MEMORY, "").parent) in r["message"]
     monkeypatch.delenv("HERMES_CRON_SESSION")
 
-    monkeypatch.setenv("HERMES_KANBAN_TASK", "task-7")
-    r = _stage_one_memory_write()
-    assert "review with /memory pending" not in r["message"], r["message"]
-    monkeypatch.delenv("HERMES_KANBAN_TASK")
-
     monkeypatch.setenv("HERMES_SESSION_PLATFORM", "api_server")
     r = _stage_one_memory_write()
     assert "review with /memory pending" not in r["message"], r["message"]
     assert "pending records live in" in r["message"]
     monkeypatch.delenv("HERMES_SESSION_PLATFORM")
-    assert wa.pending_count("memory") == 3
+    assert wa.pending_count("memory") == 2
 
 
 def test_staged_hint_keeps_command_for_chat_gateway_platform(hermes_home, monkeypatch):

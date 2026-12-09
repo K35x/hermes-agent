@@ -18,9 +18,6 @@ from persistence import (
 from persistence.conversation.messages import TranscriptRead, TranscriptView
 from persistence.conversation.sessions import (
     END_REASON_COMPRESSION,
-    RETAG_GATE_PREFIX,
-    RETAG_SOURCE_FROM,
-    RETAG_SOURCE_TO,
     DeleteManyOutcome,
 )
 
@@ -360,27 +357,6 @@ class SessionDeleteMixin:
                 row["cwd"] = recorded
                 changed += 1
         return changed
-
-    def retag_worker_sessions(self, workspaces_root: str) -> int:
-        scope = self._backend.scope
-        prefix = str(workspaces_root).rstrip("/\\")
-        if not prefix:
-            return 0
-        gate_key = RETAG_GATE_PREFIX + prefix
-        meta = state_meta_table(self._backend, scope)
-        if meta.get(gate_key) == "1":
-            return 0
-        # The store matches the descendant arms with LIKE, which folds ASCII case; ``\`` separators count too.
-        heads = (ascii_lower(prefix + "/"), ascii_lower(prefix + "\\"))
-        retagged = 0
-        for row in self._table(scope).values():
-            cwd = row["cwd"]
-            if row["source"] == RETAG_SOURCE_FROM and cwd is not None and (cwd == prefix or ascii_lower(cwd).startswith(heads)):
-                row["source"] = RETAG_SOURCE_TO
-                retagged += 1
-        meta[gate_key] = "1"
-        return retagged
-
 
 def _delegate_of(row: Mapping[str, Any], frontier: set[str]) -> bool:
     """Whether ``row`` is a delegate child of a frontier row: its ``_delegate_from`` names one, or it carries any delegate marker under one."""

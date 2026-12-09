@@ -222,51 +222,6 @@ gateway:
   insights:
     invalid_days: "Valor --days no válido: {value}"
     error: "Error al generar el análisis: {error}"
-  kanban:
-    error_prefix: "⚠ error de kanban: {error}"
-    subscribed_suffix: "(suscrito — recibirás una notificación cuando {task_id} termine o se bloquee)"
-    truncated_suffix: "… (truncado; usa `hermes kanban …` en tu terminal para la salida completa)"
-    no_output: "(sin salida)"
-    wake:
-      completed: "completed"
-      gave_up: "gave up (retries exhausted)"
-      crashed: "crashed (worker exited); dispatcher will retry"
-      timed_out: "timed out; dispatcher will retry"
-      blocked: "blocked; needs attention"
-      review_requested: "handed off for review; the implementation is done"
-      changes_requested: "review requested changes (BLOCK); implementation is not approved"
-      block_loop_detected: "routed to triage after repeated blocks; orchestration attention needed"
-      status_default: "status changed"
-      status_joiner: ", "
-      message: "[kanban] Task {task_id} {status}.\nTitle: {title}\nAssignee: @{assignee}\nBoard: {board}\n\nCheck the result or decide the next step."
-      handoff: "Result: {summary}"
-      review_detail: "Review feedback: {reason}\nInspect the existing card and its current review run; return work to the same implementation task. Do not treat this BLOCK as approval and do not create a duplicate task."
-      guidance: "This is an automatic task-status notification, not a request to decompose the task again. Inspect the current board before creating follow-up tasks; do not recreate tasks or graphs that already exist."
-    ping:
-      completed: "✔ {head} terminada — {title}{handoff}"
-      review_requested: "👀 {head} lista para revisión — {title}{handoff}"
-      changes_default_reason: "los comentarios del revisor requieren cambios"
-      reviewer_suffix: " — revisor @{reviewer}"
-      implementer_suffix: " → implementador @{implementer}"
-      changes_requested: "🛑 {board_tag}Kanban {task_id}: la revisión solicitó cambios/BLOQUEO: {reason}{provenance}"
-      triage: "🛑 {head} enviada a TRIAGE — {why}{recurrences}{reason}"
-      triage_decision: "necesita una decisión humana"
-      triage_attention: "requiere atención de orquestación"
-      triage_recurrences: " (bloqueada {value} veces por la misma causa)"
-      reason_suffix: ": {value}"
-      failed_n_times: "falló {count} veces seguidas"
-      kept_failing: "siguió fallando"
-      last_error: " (último: {value})"
-      gave_up: "⛔ {head} ahora está bloqueada: {count}{last}. Corrige la causa y luego ejecuta `hermes kanban unblock {task_id}` (o `hermes kanban reassign {task_id}`). Registros: `hermes kanban log {task_id}`."
-      limit_minutes: "su límite de {minutes} minutos"
-      limit_generic: "su límite de tiempo"
-      timed_out: "⏱ {head} superó {span} y se detuvo; se reintentará automáticamente."
-      blocked: "⏸ {head} bloqueada{reason}"
-      crashed: "✖ {head} — su worker se detuvo inesperadamente; se reintentará automáticamente."
-      status: "🔄 {head} → {status}"
-      board_tag: "[{board}] "
-      assignee_tag: "@{assignee} "
-      head: "{board_tag}{assignee_tag}Kanban {task_id}"
   personality:
     none_configured: "No hay personalidades configuradas en `{path}/config.yaml`"
     header: "🎭 **Personalidades disponibles**\n"
@@ -792,7 +747,7 @@ gateway:
     not_paused: "Hermes no estaba pausado."
     reason_suffix: " (motivo: {reason})"
     already_paused: "⏸️ Hermes ya está pausado{suffix}. Usa `/pause off` para reanudar."
-    paused: "⏸️ Pausado{suffix}. El trabajo nuevo de cron/kanban/gateway queda en espera; el trabajo en curso termina con normalidad. Usa `/pause off` para reanudar."
+    paused: "⏸️ Pausado{suffix}. El trabajo nuevo de cron/gateway queda en espera; el trabajo en curso termina con normalidad. Usa `/pause off` para reanudar."
   queue:
     usage: "Uso: /queue <prompt>"
     queued: "En cola para el siguiente turno."
@@ -835,7 +790,7 @@ gateway:
     ack_generate: "Generando AGENTS.md a partir de un análisis del proyecto…"
   moa:
     prepare_failed: "No se pudo preparar el turno MoA."
-    managed_session: "/moa no está disponible en esta sesión: las sesiones en modo seguro, sin configuración, de kanban y de worker gestionado ejecutan cada turno con su propio modelo. Envía el prompt sin /moa."
+    managed_session: "/moa no está disponible en esta sesión: las sesiones en modo seguro, sin configuración, de y de worker gestionado ejecutan cada turno con su propio modelo. Envía el prompt sin /moa."
   quick_command:
     no_output: "El comando no devolvió ninguna salida."
     timed_out: "El comando rápido agotó el tiempo (30 s)."
@@ -1656,8 +1611,6 @@ slash:
     description: "Configurar una automatización a partir de una plantilla blueprint"
   curator:
     description: "Mantenimiento de skills en segundo plano (status, run, pin, archive, list-archived)"
-  kanban:
-    description: "Tablero de colaboración multiperfil (tareas, enlaces, comentarios)"
   reload:
     description: "Recargar .env, servidores MCP (mcp) o skills (skills)"
   browser:
@@ -2038,7 +1991,6 @@ cli:
     tip_reset_new_session: "Consejo: `/reset` inicia una nueva sesión de inmediato."
   single_query:
     query_label: "Consulta:"
-    kanban_run_reclaimed: "kanban: la ejecución de este worker fue reclamada antes de empezar; saliendo"
   shared:
     cancel: "Cancelar"
     back: "← Atrás"
@@ -2466,7 +2418,6 @@ cli:
     session_not_found: "Sesión no encontrada: {session_id}"
     compressed_into: "La sesión {session_id} se comprimió en {descendant}; reanudando la descendiente con tu transcripción."
     cannot_resume: "No se puede reanudar la sesión: {error}"
-    kanban_owned: "⛔ La sesión {session_id} es una transcripción de un worker de Kanban. Reanudarla aquí crearía un escritor que el tablero Kanban no puede observar ni supervisar — reintenta o desbloquea la tarjeta en el tablero para que el dispatcher sea dueño de la siguiente ejecución."
     cannot_resume_prefix: "No se puede reanudar la sesión:"
     resumed_session: "↻ Sesión reanudada"
     counts_one: "({count} mensaje del usuario, {total} mensajes en total)"
@@ -2978,8 +2929,6 @@ cli:
       failed: "El comando de plantillas de cron falló: {error}"
     curator:
       failed: "(._.) curator: {error}"
-    kanban:
-      failed: "(._.) error de kanban: {error}"
     memory:
       unknown_subcommand: "Subcomando de /memory desconocido. Usa: pending, approve <id>, reject <id>, approval <on|off>."
     learn:
@@ -3848,7 +3797,6 @@ tips:
   t292: "/topic en los mensajes directos de Telegram activa el modo de temas multisesión gestionado por el usuario: /topic <id> restaura sesiones anteriores en el mismo chat."
   t293: "/approve session|always ejecuta un comando peligroso pendiente con el alcance de confianza que elijas; /deny lo rechaza."
   t294: "/restart reinicia el gateway de forma ordenada tras drenar las ejecuciones activas y luego avisa a quien lo solicitó cuando vuelve a estar en línea."
-  t295: "/kanban boards switch <slug> cambia el tablero kanban multiproyecto activo desde el propio chat."
   t296: "/reload recarga ~/.hermes/.env en la sesión en curso: incorpora claves de API nuevas sin reiniciar."
   t297: "cronjob con no_agent=True ejecuta un script según la programación y envía su salida estándar directamente: cero tokens, cero LLM."
   t298: "Una salida vacía del script de cron significa un tick silencioso: no se entrega nada, perfecto para vigilantes de umbral."

@@ -46,9 +46,6 @@ _POLISHED_TOOLS = {
     "vision_analyze", "image_generate", "text_to_speech",
     # Schedulers / platform integrations
     "cronjob", "send_message", "clarify", "discord", "discord_admin",
-    "kanban_create", "kanban_show", "kanban_comment", "kanban_complete",
-    "kanban_block", "kanban_request_review", "kanban_request_changes",
-    "kanban_link", "kanban_heartbeat",
 }
 
 _EMPTYISH = (None, "", [], {})

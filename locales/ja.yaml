@@ -222,51 +222,6 @@ gateway:
   insights:
     invalid_days: "--days の値が無効です: {value}"
     error: "インサイトの生成中にエラーが発生しました: {error}"
-  kanban:
-    error_prefix: "⚠ kanban エラー: {error}"
-    subscribed_suffix: "(購読しました — {task_id} が完了またはブロックされたときに通知されます)"
-    truncated_suffix: "… (切り詰めました; 完全な出力にはターミナルで `hermes kanban …` を使用してください)"
-    no_output: "(出力なし)"
-    wake:
-      completed: "completed"
-      gave_up: "gave up (retries exhausted)"
-      crashed: "crashed (worker exited); dispatcher will retry"
-      timed_out: "timed out; dispatcher will retry"
-      blocked: "blocked; needs attention"
-      review_requested: "handed off for review; the implementation is done"
-      changes_requested: "review requested changes (BLOCK); implementation is not approved"
-      block_loop_detected: "routed to triage after repeated blocks; orchestration attention needed"
-      status_default: "status changed"
-      status_joiner: ", "
-      message: "[kanban] Task {task_id} {status}.\nTitle: {title}\nAssignee: @{assignee}\nBoard: {board}\n\nCheck the result or decide the next step."
-      handoff: "Result: {summary}"
-      review_detail: "Review feedback: {reason}\nInspect the existing card and its current review run; return work to the same implementation task. Do not treat this BLOCK as approval and do not create a duplicate task."
-      guidance: "This is an automatic task-status notification, not a request to decompose the task again. Inspect the current board before creating follow-up tasks; do not recreate tasks or graphs that already exist."
-    ping:
-      completed: "✔ {head} 完了 — {title}{handoff}"
-      review_requested: "👀 {head} レビュー待ち — {title}{handoff}"
-      changes_default_reason: "レビュアーのフィードバックにより変更が必要です"
-      reviewer_suffix: " — レビュアー @{reviewer}"
-      implementer_suffix: " → 実装者 @{implementer}"
-      changes_requested: "🛑 {board_tag}Kanban {task_id} のレビューで変更要求/BLOCK: {reason}{provenance}"
-      triage: "🛑 {head} を TRIAGE に回しました — {why}{recurrences}{reason}"
-      triage_decision: "人の判断が必要です"
-      triage_attention: "オーケストレーションの確認が必要です"
-      triage_recurrences: " (同じ原因で {value} 回ブロック)"
-      reason_suffix: ": {value}"
-      failed_n_times: "連続で {count} 回失敗しました"
-      kept_failing: "失敗が続きました"
-      last_error: " (直近: {value})"
-      gave_up: "⛔ {head} はブロックされました: {count}{last}。原因を修正した後、`hermes kanban unblock {task_id}` (または `hermes kanban reassign {task_id}`) を実行してください。ログ: `hermes kanban log {task_id}`。"
-      limit_minutes: "{minutes} 分の制限時間"
-      limit_generic: "制限時間"
-      timed_out: "⏱ {head} は{span}を超過したため停止しました。自動的に再試行されます。"
-      blocked: "⏸ {head} がブロックされました{reason}"
-      crashed: "✖ {head} — ワーカーが予期せず停止しました。自動的に再試行されます。"
-      status: "🔄 {head} → {status}"
-      board_tag: "[{board}] "
-      assignee_tag: "@{assignee} "
-      head: "{board_tag}{assignee_tag}Kanban {task_id}"
   personality:
     none_configured: "`{path}/config.yaml` に人格が設定されていません"
     header: "🎭 **利用可能な人格**\n"
@@ -792,7 +747,7 @@ gateway:
     not_paused: "Hermes は一時停止していませんでした。"
     reason_suffix: " (理由: {reason})"
     already_paused: "⏸️ Hermes はすでに一時停止しています{suffix}。再開するには `/pause off` を使ってください。"
-    paused: "⏸️ 一時停止しました{suffix}。新しい cron/kanban/ゲートウェイの作業は保留され、進行中の作業は通常どおり完了します。再開するには `/pause off` を使ってください。"
+    paused: "⏸️ 一時停止しました{suffix}。新しい cron/ゲートウェイの作業は保留され、進行中の作業は通常どおり完了します。再開するには `/pause off` を使ってください。"
   queue:
     usage: "使い方: /queue <プロンプト>"
     queued: "次のターンにキューしました。"
@@ -835,7 +790,7 @@ gateway:
     ack_generate: "プロジェクトスキャンから AGENTS.md を生成しています…"
   moa:
     prepare_failed: "MoA ターンの準備に失敗しました。"
-    managed_session: "このセッションでは /moa を使用できません。セーフモード、設定なし、kanban、マネージドワーカーのセッションは、すべてのターンを独自のモデルで実行します。/moa を付けずにプロンプトを送信してください。"
+    managed_session: "このセッションでは /moa を使用できません。セーフモード、設定なし、 、マネージドワーカーのセッションは、すべてのターンを独自のモデルで実行します。/moa を付けずにプロンプトを送信してください。"
   quick_command:
     no_output: "コマンドは出力を返しませんでした。"
     timed_out: "クイックコマンドがタイムアウトしました (30 秒)。"
@@ -1656,8 +1611,6 @@ slash:
     description: "ブループリントのテンプレートから自動化をセットアップ"
   curator:
     description: "バックグラウンドのスキル保守（status、run、pin、archive、list-archived）"
-  kanban:
-    description: "マルチプロファイルの協業ボード（タスク、リンク、コメント）"
   reload:
     description: ".env、MCP サーバー (mcp)、またはスキル (skills) を再読み込み"
   browser:
@@ -2038,7 +1991,6 @@ cli:
     tip_reset_new_session: "ヒント: `/reset` ですぐに新しいセッションを開始できます。"
   single_query:
     query_label: "クエリ:"
-    kanban_run_reclaimed: "kanban: このワーカーの実行は開始前に回収されました。終了します"
   shared:
     cancel: "キャンセル"
     back: "← 戻る"
@@ -2466,7 +2418,6 @@ cli:
     session_not_found: "セッションが見つかりません: {session_id}"
     compressed_into: "セッション {session_id} は {descendant} に圧縮されました。トランスクリプトを引き継いで後続セッションを再開します。"
     cannot_resume: "セッションを再開できません: {error}"
-    kanban_owned: "⛔ セッション {session_id} は Kanban ワーカーのトランスクリプトです。ここで再開すると、Kanban ボードが観察・監督できない書き込みプロセスが生じます。代わりにボード上でカードを再試行するかブロック解除し、次の実行はディスパッチャーに所有させてください。"
     cannot_resume_prefix: "セッションを再開できません:"
     resumed_session: "↻ セッションを再開しました"
     counts_one: "（ユーザーメッセージ {count} 件、合計 {total} 件）"
@@ -2978,8 +2929,6 @@ cli:
       failed: "cron blueprint コマンドが失敗しました: {error}"
     curator:
       failed: "(._.) curator: {error}"
-    kanban:
-      failed: "(._.) kanban エラー: {error}"
     memory:
       unknown_subcommand: "不明な /memory サブコマンドです。次のいずれかを使ってください: pending, approve <id>, reject <id>, approval <on|off>。"
     learn:
@@ -3848,7 +3797,6 @@ tips:
   t292: "Telegram の DM で /topic を使うと、ユーザー管理のマルチセッショントピックモードが有効になり、/topic <id> で過去のセッションをその場で復元できます。"
   t293: "/approve session|always は保留中の危険なコマンドを選んだ信頼範囲で実行し、/deny は拒否します。"
   t294: "/restart は実行中の処理を完了させてからゲートウェイを安全に再起動し、復帰後に要求者へ通知します。"
-  t295: "/kanban boards switch <slug> で、チャット内からアクティブなマルチプロジェクトの Kanban ボードを切り替えられます。"
   t296: "/reload は実行中のセッションに ~/.hermes/.env を再読み込みします。再起動せずに新しい API キーを反映できます。"
   t297: "no_agent=True の cronjob はスクリプトをスケジュール実行し、その標準出力をそのまま送信します。トークンも LLM もゼロです。"
   t298: "cron スクリプトの標準出力が空ならサイレントティックとなり、何も配信されません。しきい値の監視に最適です。"

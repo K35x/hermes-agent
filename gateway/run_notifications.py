@@ -818,7 +818,7 @@ class GatewayNotificationsMixin(GatewayUpdateNotificationsMixin, GatewayNotifica
 
         A served profile's ``api_server`` turn binds the RAW session id as its session key, so its
         completion event names no profile: the only ownership proof is the served profile's own
-        store, exactly the rung the Kanban notifier applies. An event whose source DOES name a
+        store. An event whose source DOES name a
         served profile (structured key / persisted origin) must be owned by that profile or it
         raises ``LookupError`` — never a wake in the default profile's store.
         """
@@ -851,7 +851,7 @@ class GatewayNotificationsMixin(GatewayUpdateNotificationsMixin, GatewayNotifica
                 return self.adapters.get(Platform.RELAY)
         # A pinned identity names the bot that received the conversation: it answers, as
         # ``_delivery_adapter_for`` rules (a ``bot_profile`` route's runtime may own no adapter for this
-        # platform, #139726). Otherwise one resolver with authz/kanban/cron: a secondary's own map, or the
+        # platform, #139726). Otherwise one resolver with authz/cron: a secondary's own map, or the
         # primary's for a shared-bot satellite; a disconnected bot fails closed to ``{}``.
         from gateway.session_identity import identity_of
         identity = identity_of(source)

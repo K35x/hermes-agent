@@ -133,8 +133,8 @@ queue or bypass an unknown pause. Completed inputs are not reinferred on restart
 Under `gateway.multiplex_profiles` the bootstrap builds one session authority per
 served profile home (the default plus every directory under `profiles/`), each bound
 to that home's `state.db` and entered under that profile's runtime scope. Every
-admission path (bot message, `/p/<profile>/` API and webhook, cron fire, kanban
-dispatch, native CLI/Desktop/ACP attach) resolves its authority from the routed
+admission path (bot message, `/p/<profile>/` API and webhook, cron fire,
+native CLI/Desktop/ACP attach) resolves its authority from the routed
 profile's home, so recovery, FIFO order and exactly-once settlement hold per profile
 and a secondary's rows never land in the default's ledger. A served secondary's
 clients discover the multiplexer through the default home's descriptor
@@ -606,7 +606,7 @@ When no service is installed, `attach` starts an unmanaged gateway with the idle
 itself once no client, adapter or job needs it, and the next `attach --start` starts a new one. An
 installed service that `attach` starts keeps running, as with `ensure`. A restart's after-turn
 wait (`draining`/`restart_wait`) is attachable, so a client can still answer a parked prompt.
-Launch policy (model, provider, toolsets, cwd, Kanban board) belongs in `session.create`; the
+Launch policy (model, provider, toolsets, cwd) belongs in `session.create`; the
 command removes those variables from its own environment before it can start a daemon.
 
 Success (exit `0`) prints one JSON line: `ensure`'s fields (`state`, `reason_code`, `detail`,

@@ -31,16 +31,13 @@ FLAT_INSTALL_RUNTIME_STATE = (
     "state.db.retired-wal-20260914T000000Z-1234/manifest.json",
     # Dot-suffixed `<db>.db.*` runtime artifacts (#112974): cross-process lock
     # files from the store's dbfile / repair / common modules (persistence/sqlite/_state/) /
-    # hermes_cli/kanban_db_*, the repair-attempts ledger and malformed backups.
+    # The repair-attempts ledger and malformed backups.
     "state.db.quarantine.lock",
     "state.db.repair.lock",
     "state.db.fts_rebuild.lock",
     "state.db.auto-maintenance.lock",
     "state.db.repair-attempts.json",
     "state.db.malformed-backup-20260914_060000",
-    "kanban.db",
-    "kanban.db.init.lock",
-    "kanban.db.dispatch.lock",
     "response_store.db",
     "response_store.db-wal",
     "gateway/discord_message_recovery.db",
@@ -75,7 +72,6 @@ FLAT_INSTALL_RUNTIME_STATE = (
     "sandboxes/docker/default/workspace/notes.md",
     "pending_messages/telegram.json",
     "plugin-data/example/state.json",
-    "kanban/boards/x",
     "config.yaml",
     "auth.json",
     "auth.lock",

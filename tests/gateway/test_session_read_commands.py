@@ -63,8 +63,8 @@ def test_local_session_reads_report_this_session_and_refuse_their_write_forms(tm
                     break
                 assert time.monotonic() < deadline, ('warm turn never settled', snap)
                 await asyncio.sleep(.1)
-            for command in ('usage', 'insights', 'profile', 'billing topup', 'diff', 'memory', 'kanban list',
-                            'suggestions', 'bundles', 'usage reset', 'kanban create x',
+            for command in ('usage', 'insights', 'profile', 'billing topup', 'diff', 'memory',
+                            'suggestions', 'bundles', 'usage reset',
                             'suggestions catalog', 'agents', 'resume', 'platforms pause telegram',
                             'toolsets', 'platforms', 'skills pending', 'skills reject nope', 'skills install x',
                             'memory reject nope'):
@@ -94,7 +94,6 @@ def test_local_session_reads_report_this_session_and_refuse_their_write_forms(tm
     assert 'SESSION_CWD_MARKER.txt' in out['diff'], out['diff']
     # Review queues and boards, read-only views.
     assert 'No pending memory writes' in out['memory'], out['memory']
-    assert out['kanban list'] == '(no matching tasks)', out['kanban list']
     assert 'No suggested automations' in out['suggestions'], out['suggestions']
     assert str(home / 'skill-bundles') in out['bundles'], out['bundles']
     # Reports with no messaging handler: the classic CLI's text for this session's toolsets.
@@ -108,7 +107,7 @@ def test_local_session_reads_report_this_session_and_refuse_their_write_forms(tm
     # Write forms, messaging-model state and gateway-wide views stay refused (the per-session settings
     # run: tests/gateway/test_session_setting_commands.py).
     # The /memory write forms are controls (tests/gateway/test_session_memory_review.py).
-    for command in ('usage reset', 'kanban create x', 'suggestions catalog',
+    for command in ('usage reset', 'suggestions catalog',
                     'agents', 'resume', 'platforms pause telegram'):
         assert out[command] == 'unsupported_command', (command, out[command])
     assert (home / 'config.yaml').read_text() == config

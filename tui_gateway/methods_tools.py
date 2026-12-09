@@ -1906,7 +1906,6 @@ def _(rid, params: dict) -> dict:
     cmd = params.get("command", "")
     if not cmd:
         return _err(rid, 4004, "empty command")
-    pass
 
     def done(result):
         redact = _tools_mod("agent.redact").redact_sensitive_text
