@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "integration_branch": "custom",
+  "topic_prefix": "custom-",
+  "upstream": {
+    "remote": "origin",
+    "tracking_ref": "origin/main",
+    "release_tag": "v1.0.0",
+    "release_commit": "2e0157dd930767521e3f9ed1a7f61a7b59a0576d"
+  },
+  "history_stack": [
+    {
+      "branch": "custom-no-challenge",
+      "purpose": "free-tier browser challenge removed"
+    },
+    {
+      "branch": "custom-no-desktop",
+      "purpose": "Electron desktop, nix desktop/webapp, and webapp chat routes removed"
+    },
+    {
+      "branch": "custom-telegram-discord-only",
+      "purpose": "gateway platforms reduced to Telegram and Discord"
+    },
+    {
+      "branch": "remove-kanban",
+      "purpose": "kanban feature removed"
+    }
+  ],
+  "forbidden_paths": [
+    "apps/desktop",
+    "hermes_cli/web_routers/chat_ws.py",
+    "hermes_cli/web_routers/chat_workspaces.py",
+    "hermes_cli/kanban.py",
+    "hermes_cli/kanban_boards.py",
+    "gateway/kanban_watchers.py"
+  ],
+  "allowed_platform_plugins": [
+    "discord",
+    "telegram"
+  ],
+  "known_leftovers": [
+    "scripts/whatsapp-bridge",
+    "website/docs/user-guide/messaging/whatsapp.md",
+    "website/docs/developer-guide/adding-platform-adapters.md",
+    "hermes_cli/kanban_db.py"
+  ]
+}
